@@ -1264,6 +1264,180 @@
       }
     }
 
+  
+    /* === Tính năng mới: Đếm người xem Online (Admin) + Cập nhật & Lịch sử từng game === */
+    .online-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 0 12px;
+      height: 36px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      color: var(--green);
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .online-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
+      animation: onlinePulse 1.8s infinite;
+      flex-shrink: 0;
+    }
+    @keyframes onlinePulse {
+      0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+      70% { box-shadow: 0 0 0 7px rgba(34, 197, 94, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+    }
+    .btn-update {
+      background: rgba(16, 185, 129, 0.15);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #34d399;
+      font-weight: 700;
+    }
+    [data-theme="light"] .btn-update {
+      background: rgba(16, 185, 129, 0.12);
+      color: #059669;
+    }
+    .btn-update:hover {
+      background: rgba(16, 185, 129, 0.25);
+      border-color: #10b981;
+    }
+    .btn-history {
+      background: rgba(56, 189, 248, 0.12);
+      border-color: rgba(56, 189, 248, 0.35);
+      color: var(--blue);
+      font-weight: 600;
+    }
+    .btn-history:hover {
+      background: rgba(56, 189, 248, 0.22);
+    }
+    .detail-history-wrap {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+    .detail-history-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .detail-history-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .history-timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+      padding-left: 14px;
+      border-left: 2px solid var(--border);
+    }
+    .history-item {
+      position: relative;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .history-item::before {
+      content: "";
+      position: absolute;
+      left: -20px;
+      top: 14px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--blue);
+      border: 2px solid var(--bg);
+    }
+    .history-item:first-child::before {
+      background: var(--green);
+    }
+    .history-item-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .history-item-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .history-ver-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      color: var(--green);
+    }
+    .history-date {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .history-changes {
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--text);
+      white-space: pre-line;
+      word-break: break-word;
+    }
+    .history-empty {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .history-del-btn {
+      background: transparent;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #f87171;
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+    .history-del-btn:hover {
+      background: rgba(239, 68, 68, 0.15);
+    }
+    .upd-check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+    .upd-check-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--green);
+      cursor: pointer;
+    }
+
   </style>
 </head>
 <body>
@@ -1277,6 +1451,7 @@
         <div class="safe-pill">🛡️ Chỉ chia sẻ Patch Mod &amp; File Port (.nro) • Không lưu trữ ROM / Game có bản quyền</div>
       </div>
       <div class="header-actions">
+        <span class="online-pill" id="onlinePill" style="display:none" title="Số người đang xem trang trong ~2,5 phút gần nhất (chỉ hiển thị với Quản trị)"><span class="online-dot"></span><span id="onlineCountText">Đang xem: —</span></span>
         <button class="btn btn-success" id="addGameBtn" style="display:none">➕ Thêm game</button>
         <button class="btn" id="changelogBtn" title="Xem các bản mới cập nhật">📢 Mới cập nhật</button>
         <button class="btn" id="feedbackBtn" title="Gửi góp ý hoặc liên hệ tác giả qua Email">✉️ Góp ý</button>
@@ -1472,6 +1647,7 @@
       <button type="button" class="copy-btn" id="copyTidBtn">📋 Sao chép</button>
     </div>
     <div id="detailDesc" class="detail-desc"></div>
+    <div id="detailHistoryWrap" class="detail-history-wrap"></div>
     <div id="detailNotice" class="detail-notice"></div>
     <div id="detailActions" class="detail-actions"></div>
   </dialog>
@@ -1631,12 +1807,14 @@
 
         <label class="field">
           Trạng thái
-          <input type="text" id="formStatus" class="form-input" list="statusSuggestions" value="Đã ra mắt" />
-          <datalist id="statusSuggestions">
-            <option value="Đã ra mắt"></option>
-            <option value="Sắp ra mắt"></option>
-            <option value="Đang thực hiện"></option>
-          </datalist>
+          <select id="formStatus" class="form-select">
+            <option value="Đã ra mắt">✅ Đã ra mắt</option>
+            <option value="Sắp ra mắt">⏳ Sắp ra mắt</option>
+            <option value="Đang thực hiện">🛠️ Đang thực hiện</option>
+            <option value="Tạm dừng">⏸️ Tạm dừng</option>
+            <option value="__custom__">✏️ Khác (tự nhập)...</option>
+          </select>
+          <input type="text" id="formStatusCustom" class="form-input" style="display:none;margin-top:6px;" placeholder="Nhập trạng thái tùy chỉnh..." />
         </label>
       </div>
 
@@ -1696,6 +1874,80 @@
         <div class="modal-footer-right">
           <button type="button" class="btn" onclick="document.getElementById('gameFormDialog').close()">Hủy</button>
           <button type="submit" class="btn btn-primary" id="saveFormBtn">💾 Lưu lên Google Sheets</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+
+  <!-- Popup Lịch sử cập nhật của từng game (Mọi người xem được) -->
+  <dialog id="gameHistoryDialog" style="max-width:600px;">
+    <div class="modal-head">
+      <h2 id="historyDialogTitle">📜 Lịch sử cập nhật</h2>
+      <button type="button" class="modal-close" onclick="document.getElementById('gameHistoryDialog').close()" aria-label="Đóng">✕</button>
+    </div>
+    <div id="historyDialogSub" style="font-size:12.5px;color:var(--muted);margin-bottom:12px;"></div>
+    <div id="historyDialogBody"></div>
+    <div class="modal-footer" style="margin-top:14px;">
+      <div>
+        <button type="button" class="btn btn-update" id="historyAddUpdateBtn" style="display:none">🚀 Thêm bản cập nhật mới</button>
+      </div>
+      <div class="modal-footer-right">
+        <button type="button" class="btn btn-primary" onclick="document.getElementById('gameHistoryDialog').close()">Đóng</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Popup Phát hành bản cập nhật mới cho từng game (Chế độ Quản trị) -->
+  <dialog id="updateReleaseDialog" style="max-width:580px;">
+    <div class="modal-head">
+      <h2 id="updateDialogTitle">🚀 Cập nhật bản dịch / Phát hành mới</h2>
+      <button type="button" class="modal-close" onclick="document.getElementById('updateReleaseDialog').close()" aria-label="Đóng">✕</button>
+    </div>
+    <form id="updateReleaseForm" class="form-grid">
+      <div style="padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--border);font-size:13px;">
+        Đang cập nhật cho: <strong id="updTargetGameName" style="color:var(--blue);"></strong>
+      </div>
+
+      <div class="form-row-2">
+        <label class="field">
+          Nhãn phiên bản cập nhật *
+          <input type="text" id="updReleaseTag" class="form-input" placeholder="VD: v1.1, v2.0, Hotfix..." required />
+        </label>
+        <label class="field">
+          Phiên bản game / Title ID
+          <input type="text" id="updGameVersion" class="form-input" placeholder="Giữ nguyên hoặc cập nhật..." />
+        </label>
+      </div>
+
+      <label class="field">
+        Link tải mới (để nguyên nếu không đổi link)
+        <input type="url" id="updDownloadUrl" class="form-input" placeholder="https://drive.google.com/..." />
+      </label>
+
+      <label class="field">
+        Nội dung thay đổi (Changelog) *
+        <textarea id="updChanges" class="form-textarea" rows="5" placeholder="- Sửa lỗi tràn chữ hội thoại&#10;- Hỗ trợ bản Update mới nhất&#10;- Bổ sung dịch phần DLC..." required></textarea>
+      </label>
+
+      <div style="display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--border);">
+        <label class="upd-check-row">
+          <input type="checkbox" id="updBumpDate" checked />
+          <span>Đưa game lên đầu danh sách "Mới cập nhật" (cập nhật ngày giờ hiện tại)</span>
+        </label>
+        <label class="upd-check-row">
+          <input type="checkbox" id="updMarkDone" />
+          <span>Đặt trạng thái game thành "Đã ra mắt"</span>
+        </label>
+      </div>
+
+      <div id="updError" style="color:#f87171;font-size:12.5px;min-height:16px;"></div>
+
+      <div class="modal-footer">
+        <div></div>
+        <div class="modal-footer-right">
+          <button type="button" class="btn" onclick="document.getElementById('updateReleaseDialog').close()">Hủy</button>
+          <button type="submit" class="btn btn-success" id="saveUpdateReleaseBtn">🚀 Công bố bản cập nhật</button>
         </div>
       </div>
     </form>
@@ -1884,6 +2136,7 @@
         coverUrl: String(g.coverUrl !== undefined ? g.coverUrl : (g.cover || "")).trim(),
         videoUrl,
         downloads: Number(g.downloads) || 0,
+        updates: Array.isArray(g.updates) ? g.updates : [],
         category,
         sheetName: g.sheetName || (category === "port" ? "🕹️ Game Port" : "🎮 Danh Sách Game"),
         rowIndex: Number(g.rowIndex) || 0
@@ -2125,6 +2378,7 @@
           ? "🛡️ <strong>Yêu cầu:</strong> Tự cung cấp file dữ liệu gốc hợp pháp từ bản PC/Console theo hướng dẫn từng dự án. Tệp tải chỉ chứa file chạy <strong>Homebrew Port</strong>, không kèm tài nguyên bản quyền."
           : "🛡️ <strong>Yêu cầu:</strong> Đã có sẵn bản game gốc đúng Title ID trên máy Switch. Tệp tải chỉ chứa gói <strong>Patch Việt Hóa (LayeredFS)</strong> dung lượng nhẹ, không kèm file game (.nsp / .xci).";
       }
+      renderDetailHistory(g);
       renderDetailActions(g);
 
       const url = new URL(window.location.href);
@@ -2159,6 +2413,7 @@
       html.push(`<button type="button" class="btn" id="detailShareBtn">🔗 Sao chép link game</button>`);
       html.push(`<button type="button" class="btn" id="detailReportBtn">🚩 Báo lỗi</button>`);
       if (adminPin && g.rowIndex) {
+        html.push(`<button type="button" class="btn btn-update" id="detailUpdateBtn">🚀 Cập nhật bản dịch</button>`);
         html.push(`<button type="button" class="btn" id="detailEditBtn">✏️ Sửa (Admin)</button>`);
       }
 
@@ -2186,6 +2441,13 @@
         editBtn.addEventListener("click", () => {
           closeDetailModal();
           openEditModal(g.sheetName, g.rowIndex);
+        });
+      }
+      const updBtn = document.getElementById("detailUpdateBtn");
+      if (updBtn) {
+        updBtn.addEventListener("click", () => {
+          closeDetailModal();
+          openUpdateReleaseModal(g);
         });
       }
     }
@@ -2332,6 +2594,11 @@
       adminBtn.style.borderColor = isAdmin ? "var(--green)" : "var(--border)";
       addBtn.style.display = isAdmin ? "inline-flex" : "none";
       auditPill.style.display = isAdmin ? "inline-flex" : "none";
+      const onlinePill = document.getElementById("onlinePill");
+      if (onlinePill) onlinePill.style.display = isAdmin ? "inline-flex" : "none";
+      if (isAdmin) {
+        sendOnlinePing(true);
+      }
 
       if (!isAdmin) {
         selectedKeys.clear();
@@ -2367,6 +2634,41 @@
       box.innerHTML = `<img src="${esc(clean)}" style="width:100%;height:100%;object-fit:cover" onerror="this.parentElement.classList.remove('has-img');this.parentElement.textContent='Không tải được ảnh từ link này'">`;
     }
 
+    function setFormStatusValue(val) {
+      const sel = document.getElementById("formStatus");
+      const custom = document.getElementById("formStatusCustom");
+      const clean = String(val || "").trim() || "Đã ra mắt";
+      const presetValues = ["Đã ra mắt", "Sắp ra mắt", "Đang thực hiện", "Tạm dừng"];
+      if (presetValues.includes(clean)) {
+        sel.value = clean;
+        custom.value = "";
+        custom.style.display = "none";
+      } else {
+        sel.value = "__custom__";
+        custom.value = clean;
+        custom.style.display = "block";
+      }
+    }
+
+    function getFormStatusValue() {
+      const sel = document.getElementById("formStatus");
+      const custom = document.getElementById("formStatusCustom");
+      if (sel.value === "__custom__") {
+        return custom.value.trim() || "Đã ra mắt";
+      }
+      return sel.value.trim() || "Đã ra mắt";
+    }
+
+    document.getElementById("formStatus").addEventListener("change", (e) => {
+      const custom = document.getElementById("formStatusCustom");
+      if (e.target.value === "__custom__") {
+        custom.style.display = "block";
+        custom.focus();
+      } else {
+        custom.style.display = "none";
+      }
+    });
+
     function openAddModal() {
       formMode = "add";
       editingGame = null;
@@ -2376,7 +2678,7 @@
       document.getElementById("formName").value = "";
       document.getElementById("formVersion").value = "";
       document.getElementById("formDesc").value = "";
-      document.getElementById("formStatus").value = "Đã ra mắt";
+      setFormStatusValue("Đã ra mắt");
       document.getElementById("formDateTime").value = toDateTimeLocal(new Date());
       document.getElementById("formDownloadUrl").value = "";
       document.getElementById("formFileName").value = "";
@@ -2398,7 +2700,7 @@
       document.getElementById("formName").value = g.name || "";
       document.getElementById("formVersion").value = g.version || "";
       document.getElementById("formDesc").value = g.desc || "";
-      document.getElementById("formStatus").value = g.status || "";
+      setFormStatusValue(g.status || "Đã ra mắt");
       document.getElementById("formDateTime").value = parseVNDateToDateTimeLocal(g.releaseDate) || "";
       document.getElementById("formDownloadUrl").value = g.downloadUrl || "";
       document.getElementById("formFileName").value = g.fileName || "";
@@ -2612,7 +2914,9 @@
                     <td>
                       <div class="table-actions">
                         <button type="button" class="btn btn-sm js-fav-btn" data-name="${esc(g.name)}" title="${isSaved ? "Bỏ lưu" : "Lưu game"}">${isSaved ? "⭐" : "☆"}</button>
+                        ${g.updates && g.updates.length ? `<button type="button" class="btn btn-sm btn-history js-open-history" data-sheet="${esc(g.sheetName)}" data-row="${g.rowIndex}" title="Xem lịch sử cập nhật (${g.updates.length} bản)">📜 ${g.updates.length}</button>` : ""}
                         <button type="button" class="btn btn-sm js-report-btn" data-sheet="${esc(g.sheetName)}" data-row="${g.rowIndex}" title="Báo lỗi game này">🚩</button>
+                        ${canManage ? `<button type="button" class="btn btn-sm btn-update js-update-release-btn" data-sheet="${esc(g.sheetName)}" data-row="${g.rowIndex}" title="Cập nhật bản dịch &amp; ghi lịch sử">🚀 Cập nhật</button>` : ""}
                         ${canManage ? `<button type="button" class="btn btn-sm btn-switch js-switch-cat-btn" data-sheet="${esc(g.sheetName)}" data-row="${g.rowIndex}">${switchText}</button>` : ""}
                         ${canManage ? `<button type="button" class="btn btn-sm js-edit-btn" data-sheet="${esc(g.sheetName)}" data-row="${g.rowIndex}" title="Chỉnh sửa">✏️</button>` : ""}
                         ${g.downloadUrl
@@ -2675,9 +2979,11 @@
                 <div class="card-footer">
                   <div class="footer-actions">
                     <button type="button" class="btn btn-sm js-open-detail" data-sheet="${esc(g.sheetName)}" data-row="${g.rowIndex}" title="Xem chi tiết &amp; chia sẻ link">ℹ️ Chi tiết</button>
+                    ${g.updates && g.updates.length ? `<button type="button" class="btn btn-sm btn-history js-open-history" data-sheet="${esc(g.sheetName)}" data-row="${g.rowIndex}" title="Xem lịch sử cập nhật bản dịch">📜 Lịch sử (${g.updates.length})</button>` : ""}
                     <button type="button" class="btn btn-sm js-report-btn" data-sheet="${esc(g.sheetName)}" data-row="${g.rowIndex}" title="Báo lỗi game này về Email tác giả">🚩</button>
                   </div>
                   <div class="footer-actions">
+                    ${canManage ? `<button type="button" class="btn btn-sm btn-update js-update-release-btn" data-sheet="${esc(g.sheetName)}" data-row="${g.rowIndex}" title="Phát hành bản cập nhật mới &amp; ghi lịch sử thay đổi">🚀 Cập nhật</button>` : ""}
                     ${canManage ? `<button type="button" class="btn btn-sm btn-switch js-switch-cat-btn" data-sheet="${esc(g.sheetName)}" data-row="${g.rowIndex}">${switchText}</button>` : ""}
                     ${canManage ? `<button type="button" class="btn btn-sm js-edit-btn" data-sheet="${esc(g.sheetName)}" data-row="${g.rowIndex}">✏️</button>` : ""}
                     ${g.downloadUrl
@@ -2879,6 +3185,9 @@
         }
         adminPin = pinVal;
         sessionStorage.setItem("bonano_admin_pin", adminPin);
+        if (typeof result.onlineCount === "number") {
+          updateOnlineCountDisplay(result.onlineCount);
+        }
         document.getElementById("pinDialog").close();
         updateAdminUI();
         render();
@@ -2933,6 +3242,22 @@
       if (editBtn) {
         e.stopPropagation();
         openEditModal(editBtn.dataset.sheet, parseInt(editBtn.dataset.row, 10));
+        return;
+      }
+
+      const histBtn = e.target.closest(".js-open-history");
+      if (histBtn) {
+        e.stopPropagation();
+        const g = allGames.find((x) => x.sheetName === histBtn.dataset.sheet && x.rowIndex === parseInt(histBtn.dataset.row, 10));
+        if (g) openGameHistoryModal(g);
+        return;
+      }
+
+      const updRelBtn = e.target.closest(".js-update-release-btn");
+      if (updRelBtn) {
+        e.stopPropagation();
+        const g = allGames.find((x) => x.sheetName === updRelBtn.dataset.sheet && x.rowIndex === parseInt(updRelBtn.dataset.row, 10));
+        if (g) openUpdateReleaseModal(g);
         return;
       }
 
@@ -3079,7 +3404,7 @@
       btn.disabled = true;
       btn.textContent = "Đang lưu...";
 
-      const statusVal = document.getElementById("formStatus").value.trim() || "Đã ra mắt";
+      const statusVal = getFormStatusValue();
       const dtVal = document.getElementById("formDateTime").value;
       const formattedDate = dtVal
         ? formatDateTimeLocalToVN(dtVal)
@@ -3175,6 +3500,292 @@
     }, { passive: true });
     scrollTopBtn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
 
+
+    // === LỊCH SỬ CẬP NHẬT TỪNG GAME & PHÁT HÀNH BẢN CẬP NHẬT (ADMIN) ===
+    let updatingReleaseGame = null;
+    let currentHistoryGame = null;
+
+    function buildHistoryTimelineHtml(g, isInsideDetail) {
+      const updates = Array.isArray(g.updates) ? g.updates : [];
+      if (!updates.length) {
+        return `<div class="history-empty">Phát hành gốc${g.releaseDate ? ` lúc <strong>${esc(g.releaseDate)}</strong>` : ""}. Chưa có bản cập nhật bổ sung nào được ghi nhận.</div>`;
+      }
+      return `
+        <div class="history-timeline">
+          ${updates.map((u) => `
+            <div class="history-item">
+              <div class="history-item-head">
+                <div class="history-item-meta">
+                  <span class="history-ver-tag">${esc(u.version || "Cập nhật")}</span>
+                  <span class="history-date">🕒 ${esc(u.date || "")}</span>
+                </div>
+                ${adminPin && u.id ? `<button type="button" class="history-del-btn js-del-update-btn" data-id="${esc(u.id)}" title="Xóa mục lịch sử này">🗑️ Xóa</button>` : ""}
+              </div>
+              <div class="history-changes">${esc(u.changes || "")}</div>
+            </div>
+          `).join("")}
+        </div>`;
+    }
+
+    function renderDetailHistory(g) {
+      const wrap = document.getElementById("detailHistoryWrap");
+      if (!wrap || !g) return;
+      const count = Array.isArray(g.updates) ? g.updates.length : 0;
+      wrap.innerHTML = `
+        <div class="detail-history-head">
+          <div class="detail-history-title">📜 Lịch sử cập nhật ${count ? `<span class="badge" style="background:rgba(56,189,248,0.14);border-color:rgba(56,189,248,0.35);color:var(--blue);">${count} bản</span>` : ""}</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            ${count > 2 ? `<button type="button" class="btn btn-sm btn-history" id="detailOpenFullHistBtn">Xem đầy đủ</button>` : ""}
+            ${adminPin && g.rowIndex ? `<button type="button" class="btn btn-sm btn-update" id="detailQuickUpdateBtn">🚀 Thêm cập nhật</button>` : ""}
+          </div>
+        </div>
+        ${buildHistoryTimelineHtml({ ...g, updates: (g.updates || []).slice(0, 3) }, true)}
+      `;
+      const fullBtn = document.getElementById("detailOpenFullHistBtn");
+      if (fullBtn) {
+        fullBtn.addEventListener("click", () => {
+          closeDetailModal();
+          openGameHistoryModal(g);
+        });
+      }
+      const quickUpd = document.getElementById("detailQuickUpdateBtn");
+      if (quickUpd) {
+        quickUpd.addEventListener("click", () => {
+          closeDetailModal();
+          openUpdateReleaseModal(g);
+        });
+      }
+      wrap.querySelectorAll(".js-del-update-btn").forEach((btn) => {
+        btn.addEventListener("click", () => deleteUpdateHistoryItem(g, btn.dataset.id, btn));
+      });
+    }
+
+    function openGameHistoryModal(g) {
+      if (!g) return;
+      currentHistoryGame = g;
+      const count = Array.isArray(g.updates) ? g.updates.length : 0;
+      document.getElementById("historyDialogTitle").textContent = `📜 Lịch sử cập nhật — ${g.name}`;
+      document.getElementById("historyDialogSub").textContent =
+        `${g.version ? `Phiên bản hiện tại: ${g.version} • ` : ""}${count ? `Tổng ${count} bản cập nhật đã ghi nhận` : "Chưa có bản cập nhật bổ sung"}`;
+      const body = document.getElementById("historyDialogBody");
+      body.innerHTML = buildHistoryTimelineHtml(g, false);
+      body.querySelectorAll(".js-del-update-btn").forEach((btn) => {
+        btn.addEventListener("click", () => deleteUpdateHistoryItem(g, btn.dataset.id, btn));
+      });
+
+      const addBtn = document.getElementById("historyAddUpdateBtn");
+      addBtn.style.display = adminPin && g.rowIndex ? "inline-flex" : "none";
+      document.getElementById("gameHistoryDialog").showModal();
+    }
+
+    document.getElementById("historyAddUpdateBtn").addEventListener("click", () => {
+      if (!currentHistoryGame) return;
+      const target = currentHistoryGame;
+      document.getElementById("gameHistoryDialog").close();
+      openUpdateReleaseModal(target);
+    });
+
+    function suggestNextVersionTag(g) {
+      const updates = Array.isArray(g.updates) ? g.updates : [];
+      if (!updates.length) return "v1.1";
+      const lastVer = String(updates[0].version || "");
+      const m = lastVer.match(/v?(\d+)\.(\d+)/i);
+      if (m) return `v${m[1]}.${Number(m[2]) + 1}`;
+      return `v1.${updates.length + 1}`;
+    }
+
+    function openUpdateReleaseModal(g) {
+      if (!g || !adminPin) return;
+      updatingReleaseGame = g;
+      document.getElementById("updTargetGameName").textContent = g.name;
+      document.getElementById("updReleaseTag").value = suggestNextVersionTag(g);
+      document.getElementById("updGameVersion").value = g.version || "";
+      document.getElementById("updDownloadUrl").value = g.downloadUrl || "";
+      document.getElementById("updChanges").value = "";
+      document.getElementById("updBumpDate").checked = true;
+      document.getElementById("updMarkDone").checked = !isDone(g.status);
+      document.getElementById("updError").textContent = "";
+      document.getElementById("updateReleaseDialog").showModal();
+    }
+
+    document.getElementById("updateReleaseForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!updatingReleaseGame || !adminPin) return;
+
+      const btn = document.getElementById("saveUpdateReleaseBtn");
+      const errEl = document.getElementById("updError");
+      errEl.textContent = "";
+
+      const releaseTag = document.getElementById("updReleaseTag").value.trim();
+      const version = document.getElementById("updGameVersion").value.trim();
+      const downloadUrl = document.getElementById("updDownloadUrl").value.trim();
+      const changes = document.getElementById("updChanges").value.trim();
+      const bumpDate = document.getElementById("updBumpDate").checked;
+      const markDone = document.getElementById("updMarkDone").checked;
+
+      if (!changes) {
+        errEl.textContent = "Vui lòng nhập nội dung thay đổi của bản cập nhật.";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Đang công bố...";
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "publishUpdate",
+            pin: adminPin,
+            sheetName: updatingReleaseGame.sheetName,
+            rowIndex: updatingReleaseGame.rowIndex,
+            name: updatingReleaseGame.name,
+            category: updatingReleaseGame.category,
+            releaseTag,
+            version,
+            downloadUrl,
+            changes,
+            bumpDate,
+            markDone
+          })
+        });
+        const result = await res.json();
+        if (!result.ok) throw new Error(result.error || "Không thể lưu bản cập nhật (hãy kiểm tra đã deploy Mã.gs mới chưa).");
+
+        if (!Array.isArray(updatingReleaseGame.updates)) updatingReleaseGame.updates = [];
+        if (result.updateEntry) {
+          updatingReleaseGame.updates.unshift(result.updateEntry);
+        }
+        updatingReleaseGame.version = version;
+        if (/^https?:\/\//i.test(downloadUrl)) updatingReleaseGame.downloadUrl = downloadUrl;
+        if (bumpDate && result.releaseDate) {
+          updatingReleaseGame.releaseDate = result.releaseDate;
+          updatingReleaseGame.publishedTs = Number(result.publishedTs) || Date.now();
+        }
+        if (markDone) updatingReleaseGame.status = "Đã ra mắt";
+
+        try {
+          localStorage.setItem(CACHE_KEY, JSON.stringify({ savedAt: Date.now(), games: allGames }));
+        } catch {}
+
+        document.getElementById("updateReleaseDialog").close();
+        updateStats();
+        render();
+        showToast(`🚀 Đã công bố bản cập nhật ${releaseTag} cho "${updatingReleaseGame.name}"!`);
+      } catch (err) {
+        errEl.textContent = err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🚀 Công bố bản cập nhật";
+      }
+    });
+
+    async function deleteUpdateHistoryItem(g, updateId, btnEl) {
+      if (!adminPin || !updateId) return;
+      if (!confirm("Bạn chắc chắn muốn xóa mục lịch sử cập nhật này?")) return;
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.textContent = "...";
+      }
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "deleteUpdate", pin: adminPin, updateId })
+        });
+        const result = await res.json();
+        if (!result.ok) throw new Error(result.error || "Xóa thất bại");
+
+        g.updates = (g.updates || []).filter((u) => u.id !== updateId);
+        try {
+          localStorage.setItem(CACHE_KEY, JSON.stringify({ savedAt: Date.now(), games: allGames }));
+        } catch {}
+        render();
+        if (document.getElementById("gameHistoryDialog").open && currentHistoryGame === g) {
+          openGameHistoryModal(g);
+        }
+        if (document.getElementById("detailDialog").open && currentDetailGame === g) {
+          renderDetailHistory(g);
+        }
+        showToast("🗑️ Đã xóa mục lịch sử cập nhật.");
+      } catch (err) {
+        alert("Lỗi khi xóa lịch sử: " + err.message);
+        if (btnEl) {
+          btnEl.disabled = false;
+          btnEl.textContent = "🗑️ Xóa";
+        }
+      }
+    }
+
+    // === ĐẾM NGƯỜI ĐANG XEM TRANG THEO THỜI GIAN THỰC (CHỈ HIỆN VỚI QUẢN TRỊ) ===
+    const VISITOR_SID = (() => {
+      try {
+        let sid = sessionStorage.getItem("bonano_sid");
+        if (!sid) {
+          sid = "v_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
+          sessionStorage.setItem("bonano_sid", sid);
+        }
+        return sid;
+      } catch {
+        return "v_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
+      }
+    })();
+
+    let lastPingAt = 0;
+
+    function updateOnlineCountDisplay(count) {
+      const el = document.getElementById("onlineCountText");
+      if (!el) return;
+      if (typeof count === "number" && !isNaN(count)) {
+        el.textContent = `Đang xem: ${Math.max(1, count)} người`;
+      } else {
+        el.textContent = "Đang xem: (cần deploy Mã.gs)";
+      }
+    }
+
+    async function sendOnlinePing(force) {
+      const now = Date.now();
+      if (!force && (document.visibilityState === "hidden" || now - lastPingAt < 10000)) return;
+      lastPingAt = now;
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "ping",
+            sid: VISITOR_SID,
+            pin: adminPin || ""
+          }),
+          keepalive: true
+        });
+        if (!res.ok) return;
+        const result = await res.json();
+        if (adminPin) {
+          if (typeof result.onlineCount === "number") {
+            updateOnlineCountDisplay(result.onlineCount);
+          } else {
+            updateOnlineCountDisplay(null);
+          }
+        }
+      } catch {}
+    }
+
+    function startOnlineHeartbeat() {
+      sendOnlinePing(true);
+      setInterval(() => {
+        if (document.visibilityState === "visible") {
+          sendOnlinePing(false);
+        }
+      }, 45000);
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") {
+          sendOnlinePing(false);
+        }
+      });
+    }
+
     // Khởi tạo
     applyTheme(localStorage.getItem(THEME_KEY) || "dark");
     initDisclaimerPopup();
@@ -3182,6 +3793,7 @@
     updateAdminUI();
     syncSortUI(currentSort);
     loadGames(false);
+    startOnlineHeartbeat();
   </script>
 </body>
 </html>
