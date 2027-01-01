@@ -1438,6 +1438,31 @@
       cursor: pointer;
     }
 
+
+    .updated-meta-line {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--green);
+      margin-top: 3px;
+    }
+    .history-item.is-origin::before {
+      background: var(--muted);
+    }
+    .history-origin-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: rgba(148, 163, 184, 0.14);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
   </style>
 </head>
 <body>
@@ -1931,10 +1956,9 @@
       </label>
 
       <div style="display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--border);">
-        <label class="upd-check-row">
-          <input type="checkbox" id="updBumpDate" checked />
-          <span>Đưa game lên đầu danh sách "Mới cập nhật" (cập nhật ngày giờ hiện tại)</span>
-        </label>
+        <div style="font-size:12.5px;color:var(--green);line-height:1.5;">
+          ✅ <strong>Giữ nguyên ngày ra mắt gốc:</strong> Hệ thống sẽ giữ nguyên ngày phát hành ban đầu, tự gắn thêm nhãn <em>Cập nhật gần nhất</em> và đưa game lên đầu mục Mới nhất.
+        </div>
         <label class="upd-check-row">
           <input type="checkbox" id="updMarkDone" />
           <span>Đặt trạng thái game thành "Đã ra mắt"</span>
@@ -2137,6 +2161,9 @@
         videoUrl,
         downloads: Number(g.downloads) || 0,
         updates: Array.isArray(g.updates) ? g.updates : [],
+        lastUpdatedDate: (Array.isArray(g.updates) && g.updates.length) ? String(g.updates[0].date || "").trim() : "",
+        lastUpdatedTs: (Array.isArray(g.updates) && g.updates.length) ? (Number(g.updates[0].ts) || parseVnDateClient(g.updates[0].date) || 0) : 0,
+        activityTs: Math.max(publishedTs || 0, (Array.isArray(g.updates) && g.updates.length) ? (Number(g.updates[0].ts) || parseVnDateClient(g.updates[0].date) || 0) : 0),
         category,
         sheetName: g.sheetName || (category === "port" ? "🕹️ Game Port" : "🎮 Danh Sách Game"),
         rowIndex: Number(g.rowIndex) || 0
@@ -2222,7 +2249,7 @@
         sec.style.display = "none";
         return;
       }
-      const recentList = sortGameList(allGames.filter((g) => isDone(g.status) && g.publishedTs > 0), "date-desc").slice(0, 5);
+      const recentList = sortGameList(allGames.filter((g) => isDone(g.status) && (g.activityTs || g.publishedTs) > 0), "date-desc").slice(0, 5);
       if (!recentList.length) {
         sec.style.display = "none";
         return;
@@ -2239,7 +2266,7 @@
               <div class="spot-name" title="${esc(g.name)}">${esc(g.name)}</div>
               <div class="spot-meta">
                 <span>${g.category === "port" ? "🕹️ Homebrew Port" : "🇻🇳 Patch VH"}</span>
-                <span>🕒 ${esc((g.releaseDate || "").split(" ")[0])}</span>
+                <span>${g.lastUpdatedDate ? `🔄 ${esc(g.lastUpdatedDate.split(" ")[0])}` : `🕒 ${esc((g.releaseDate || "").split(" ")[0])}`}</span>
               </div>
             </div>
           </button>`;
@@ -2265,7 +2292,7 @@
           const da = Number(a.downloads) || 0;
           const db = Number(b.downloads) || 0;
           if (db !== da) return db - da;
-          return (Number(b.publishedTs) || 0) - (Number(a.publishedTs) || 0);
+          return (Number(b.activityTs || b.publishedTs) || 0) - (Number(a.activityTs || a.publishedTs) || 0);
         });
       }
 
@@ -2283,8 +2310,8 @@
       }
 
       return copy.sort((a, b) => {
-        const tsA = Number(a.publishedTs) || 0;
-        const tsB = Number(b.publishedTs) || 0;
+        const tsA = sortMode === "date-asc" ? (Number(a.publishedTs) || 0) : (Number(a.activityTs || a.publishedTs) || 0);
+        const tsB = sortMode === "date-asc" ? (Number(b.publishedTs) || 0) : (Number(b.activityTs || b.publishedTs) || 0);
         const hasA = tsA > 0;
         const hasB = tsB > 0;
         if (hasA && !hasB) return -1;
@@ -2357,7 +2384,8 @@
         `<span class="badge ${done ? "badge-done" : "badge-wip"}">${esc(g.status || "Đang cập nhật")}</span>`,
         `<span class="badge" style="background:rgba(56,189,248,0.1);border-color:rgba(56,189,248,0.3);color:var(--blue);">${g.category === "port" ? "📦 Chỉ gồm File Port" : "📦 Chỉ gồm Patch Mod"}</span>`
       ];
-      if (g.releaseDate) badges.push(`<span class="badge" style="background:var(--bg);border-color:var(--border);color:var(--muted);">🕒 ${esc(g.releaseDate)}</span>`);
+      if (g.releaseDate) badges.push(`<span class="badge" style="background:var(--bg);border-color:var(--border);color:var(--muted);">🕒 Ra mắt: ${esc(g.releaseDate)}</span>`);
+      if (g.lastUpdatedDate) badges.push(`<span class="badge badge-done">🔄 Cập nhật ${esc((g.updates && g.updates[0] && g.updates[0].version) || "")}: ${esc(g.lastUpdatedDate)}</span>`);
       if (g.downloads > 0) badges.push(`<span class="badge" style="background:var(--bg);border-color:var(--border);color:var(--muted);">⬇️ ${g.downloads.toLocaleString("vi-VN")} lượt tải</span>`);
       document.getElementById("detailBadges").innerHTML = badges.join("");
 
@@ -2908,7 +2936,8 @@
                     <td><code>${esc(g.version || "—")}</code></td>
                     <td><span class="badge ${done ? "badge-done" : "badge-wip"}">${esc(g.status || "Đang cập nhật")}</span></td>
                     <td style="white-space:nowrap">
-                      <div>${g.releaseDate ? `🕒 ${esc(g.releaseDate)}` : "—"}${done && isRecent(g.publishedTs) ? `<span class="badge badge-new">MỚI</span>` : ""}</div>
+                      <div>${g.releaseDate ? `🕒 ${esc(g.releaseDate)}` : "—"}${done && isRecent(g.activityTs || g.publishedTs) ? `<span class="badge badge-new">MỚI</span>` : ""}</div>
+                      ${g.lastUpdatedDate ? `<div class="updated-meta-line">🔄 Cập nhật ${esc((g.updates && g.updates[0] && g.updates[0].version) || "")}: ${esc(g.lastUpdatedDate)}</div>` : ""}
                       ${g.downloads > 0 ? `<div style="font-size:11.5px;color:var(--muted);">⬇️ ${g.downloads.toLocaleString("vi-VN")} lượt tải</div>` : ""}
                     </td>
                     <td>
@@ -2970,9 +2999,12 @@
                 <p class="desc">${esc(g.desc || "Chưa có mô tả chi tiết.")}</p>
                 ${missing.length ? `<div><span class="badge badge-warn">⚠️ Thiếu: ${esc(missing.join(", "))}</span></div>` : ""}
                 <div class="card-meta-row">
-                  <span>
-                    ${g.releaseDate ? `🕒 ${esc(g.releaseDate)}` : (done ? "Chưa rõ ngày" : "Sắp ra mắt")}
-                    ${done && isRecent(g.publishedTs) ? `<span class="badge badge-new">MỚI</span>` : ""}
+                  <span style="display:flex;flex-direction:column;gap:2px;">
+                    <span>
+                      ${g.releaseDate ? `🕒 ${g.lastUpdatedDate ? "Ra mắt: " : ""}${esc(g.releaseDate)}` : (done ? "Chưa rõ ngày" : "Sắp ra mắt")}
+                      ${done && isRecent(g.activityTs || g.publishedTs) ? `<span class="badge badge-new">MỚI</span>` : ""}
+                    </span>
+                    ${g.lastUpdatedDate ? `<span class="updated-meta-line">🔄 Cập nhật ${esc((g.updates && g.updates[0] && g.updates[0].version) || "")}: ${esc(g.lastUpdatedDate)}</span>` : ""}
                   </span>
                   ${g.downloads > 0 ? `<span class="dl-count">⬇️ ${g.downloads.toLocaleString("vi-VN")}</span>` : ""}
                 </div>
@@ -3524,6 +3556,15 @@
               <div class="history-changes">${esc(u.changes || "")}</div>
             </div>
           `).join("")}
+          ${g.releaseDate ? `
+            <div class="history-item is-origin">
+              <div class="history-item-head" style="margin-bottom:0;">
+                <div class="history-item-meta">
+                  <span class="history-origin-tag">🎉 Phát hành gốc</span>
+                  <span class="history-date">🕒 ${esc(g.releaseDate)}</span>
+                </div>
+              </div>
+            </div>` : ""}
         </div>`;
     }
 
@@ -3602,7 +3643,6 @@
       document.getElementById("updGameVersion").value = g.version || "";
       document.getElementById("updDownloadUrl").value = g.downloadUrl || "";
       document.getElementById("updChanges").value = "";
-      document.getElementById("updBumpDate").checked = true;
       document.getElementById("updMarkDone").checked = !isDone(g.status);
       document.getElementById("updError").textContent = "";
       document.getElementById("updateReleaseDialog").showModal();
@@ -3620,7 +3660,7 @@
       const version = document.getElementById("updGameVersion").value.trim();
       const downloadUrl = document.getElementById("updDownloadUrl").value.trim();
       const changes = document.getElementById("updChanges").value.trim();
-      const bumpDate = document.getElementById("updBumpDate").checked;
+      const bumpDate = false;
       const markDone = document.getElementById("updMarkDone").checked;
 
       if (!changes) {
@@ -3659,9 +3699,10 @@
         }
         updatingReleaseGame.version = version;
         if (/^https?:\/\//i.test(downloadUrl)) updatingReleaseGame.downloadUrl = downloadUrl;
-        if (bumpDate && result.releaseDate) {
-          updatingReleaseGame.releaseDate = result.releaseDate;
-          updatingReleaseGame.publishedTs = Number(result.publishedTs) || Date.now();
+        if (result.updateEntry) {
+          updatingReleaseGame.lastUpdatedDate = result.updateEntry.date || "";
+          updatingReleaseGame.lastUpdatedTs = Number(result.updateEntry.ts) || Date.now();
+          updatingReleaseGame.activityTs = Math.max(updatingReleaseGame.publishedTs || 0, updatingReleaseGame.lastUpdatedTs);
         }
         if (markDone) updatingReleaseGame.status = "Đã ra mắt";
 
@@ -3698,6 +3739,9 @@
         if (!result.ok) throw new Error(result.error || "Xóa thất bại");
 
         g.updates = (g.updates || []).filter((u) => u.id !== updateId);
+        g.lastUpdatedDate = g.updates.length ? String(g.updates[0].date || "").trim() : "";
+        g.lastUpdatedTs = g.updates.length ? (Number(g.updates[0].ts) || parseVnDateClient(g.lastUpdatedDate) || 0) : 0;
+        g.activityTs = Math.max(g.publishedTs || 0, g.lastUpdatedTs || 0);
         try {
           localStorage.setItem(CACHE_KEY, JSON.stringify({ savedAt: Date.now(), games: allGames }));
         } catch {}
