@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Kho Patch Việt Hóa &amp; Homebrew Port Switch - Bonano</title>
-  <meta name="description" content="Thư viện hơn 130+ bản Patch Việt Hóa (LayeredFS) và Homebrew Port cho Nintendo Switch thực hiện bởi Bonano, tài trợ bởi Topo Shop. Chỉ chia sẻ Mod/Patch phi thương mại, không lưu trữ ROM hay game gốc." />
+  <meta name="description" content="Thư viện hơn 130+ bản Patch Việt Hóa (LayeredFS) và Homebrew Port cho Nintendo Switch thực hiện bởi Bonano, đồng hành cùng Topo Shop. Chỉ chia sẻ Mod/Patch phi thương mại, không lưu trữ ROM hay game gốc." />
   <meta name="theme-color" content="#0b0f17" />
 
   <!-- Favicon SVG hình tay cầm game nhúng trực tiếp (không cần file ngoài) -->
@@ -993,6 +993,9 @@
       /* Header gọn gàng trên điện thoại */
       h1 { font-size: 20px; line-height: 1.25; }
       .subtitle { font-size: 12.5px; line-height: 1.4; }
+      .safe-pill { font-size: 11px; padding: 4px 9px; margin-top: 6px; border-radius: 9px; }
+      .badge { font-size: 10.5px; padding: 3px 8px; }
+      .detail-notice { font-size: 12px; padding: 8px 10px; }
       .header-actions {
         display: flex;
         flex-wrap: wrap;
@@ -1270,7 +1273,7 @@
         <div class="brand-title">
           <h1>🎮 Kho Patch Việt Hóa &amp; Homebrew Port Switch</h1>
         </div>
-        <p class="subtitle">Dự án cộng đồng phi thương mại • Thực hiện: <strong>Bonano</strong> • Tài trợ bởi <strong>Topo Shop</strong></p>
+        <p class="subtitle">Dự án cộng đồng phi thương mại • Thực hiện: <strong>Bonano</strong> • Đồng hành: <strong>Topo Shop</strong></p>
         <div class="safe-pill">🛡️ Chỉ chia sẻ Patch Mod &amp; File Port (.nro) • Không lưu trữ ROM / Game có bản quyền</div>
       </div>
       <div class="header-actions">
@@ -1376,8 +1379,8 @@
         <div class="footer-col">
           <h3>🏆 Credit &amp; Dự án</h3>
           <ul>
-            <li><strong>Tác giả / Việt Hóa &amp; Port:</strong> Bonano</li>
-            <li><strong>Nhà tài trợ đồng hành:</strong> Topo Shop</li>
+            <li><strong>Tác giả / Việt Hóa &amp; Port:</strong> Bonano (Triệu Quang Huy)</li>
+            <li><strong>Đồng hành:</strong> Topo Shop</li>
             <li><strong>Cộng đồng hỗ trợ:</strong> Cảm ơn anh em tester, dịch giả và người chơi đã báo lỗi, góp ý và ủng hộ các dự án miễn phí cho Nintendo Switch.</li>
           </ul>
         </div>
@@ -1398,7 +1401,7 @@
         </div>
 
         <div class="footer-col">
-          <h3>⚠️ Miễn trừ trách nhiệm</h3>
+          <h3>⚠️ Miễn trừ trách nhiệm &amp; DMCA</h3>
           <div class="footer-disclaimer-box">
             <p>
               Tất cả bản <strong>Patch Việt Hóa (Mod)</strong> và <strong>Homebrew Port</strong> trên trang được thực hiện bởi <strong>Bonano</strong> và chia sẻ <strong>hoàn toàn miễn phí</strong> đến cộng đồng.
@@ -1407,12 +1410,15 @@
             <p style="margin-top:6px;">
               Trang web chỉ chia sẻ tệp bản dịch ngôn ngữ (patch/mod) và tệp port homebrew miễn phí, <strong>không</strong> lưu trữ hay chia sẻ ROM, key hoặc file game có bản quyền. Mọi bản quyền trò chơi gốc và hình ảnh minh họa thuộc về nhà phát triển / nhà phát hành tương ứng.
             </p>
+            <p style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);">
+              <strong>🛡️ Yêu cầu gỡ bản quyền (DMCA / Takedown):</strong> Nếu bạn là chủ sở hữu bản quyền và muốn gỡ bỏ bất kỳ bản patch, file port hoặc hình ảnh minh họa nào, vui lòng gửi email về <a href="mailto:Trieuquanghuyvn24@gmail.com?subject=%5BDMCA%20%2F%20Y%C3%AAu%20c%E1%BA%A7u%20g%E1%BB%A1%20n%E1%BB%99i%20dung%20-%20Bonano%5D" style="color:var(--blue);font-weight:600;word-break:break-all;">Trieuquanghuyvn24@gmail.com</a>. Nội dung sẽ được rà soát và gỡ bỏ trong vòng 24–48 giờ.
+            </p>
           </div>
         </div>
       </div>
 
       <div class="footer-bottom">
-        <span>© 2026–2027 Kho Patch Việt Hóa &amp; Homebrew Port Switch — Bonano • Tài trợ bởi Topo Shop</span>
+        <span>© 2026–2027 Kho Patch Việt Hóa &amp; Homebrew Port Switch — Bonano • Đồng hành: Topo Shop</span>
         <span id="footerUpdatedText">Đồng bộ trực tiếp từ cơ sở dữ liệu riêng tư</span>
       </div>
     </div>
@@ -1517,6 +1523,10 @@
         <input type="text" id="reportContact" class="form-input" placeholder="email@gmail.com hoặc @ten_discord" />
       </label>
 
+      <p style="font-size:11.5px;color:var(--muted);line-height:1.48;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:8px 10px;">
+        🔒 <strong>Bảo mật thông tin:</strong> Mục liên hệ là hoàn toàn tùy chọn, chỉ được tác giả dùng để phản hồi báo lỗi/góp ý của bạn, không chia sẻ cho bên thứ ba và sẽ được xóa ngay nếu bạn gửi yêu cầu qua Email.
+      </p>
+
       <p style="font-size:12px;color:var(--muted);">
         📧 Phản hồi sẽ được gửi trực tiếp về Email tác giả (<strong>Trieuquanghuyvn24@gmail.com</strong>) và lưu dự phòng. Nếu cần đính kèm ảnh chụp màn hình, bạn có thể <a href="mailto:Trieuquanghuyvn24@gmail.com?subject=%5BB%C3%A1o%20l%E1%BB%97i%20k%C3%A8m%20%E1%BA%A3nh%20-%20Kho%20Patch%20%26%20Port%20Bonano%5D" style="color:var(--blue);font-weight:600;">gửi Email trực tiếp tại đây</a>.
       </p>
@@ -1562,15 +1572,15 @@
       <h2>📖 Hướng dẫn cài đặt</h2>
       <button type="button" class="modal-close" onclick="document.getElementById('guideDialog').close()" aria-label="Đóng">✕</button>
     </div>
-    <h3>1. Bản Mod Việt Hóa (Switch Atmosphère)</h3>
+    <h3>1. Bản Patch Mod Việt Hóa (Switch Atmosphère)</h3>
     <ul>
-      <li>Giải nén file tải về và chép thư mục <code>atmosphere</code> vào gốc thẻ nhớ microSD.</li>
+      <li>Giải nén tệp patch tải về và chép thư mục <code>atmosphere</code> vào gốc thẻ nhớ microSD (yêu cầu máy đã cài sẵn game gốc đúng Title ID).</li>
       <li>Đường dẫn chuẩn: <code>atmosphere/contents/&lt;Title_ID&gt;/...</code></li>
     </ul>
-    <h3>2. Bản Game Port (Homebrew .nro / .nsp)</h3>
+    <h3>2. Bản Homebrew Port (.nro)</h3>
     <ul>
-      <li>Chép thư mục port vào thẻ nhớ (thường là <code>/switch/</code>) kèm file dữ liệu gốc từ PC/Console theo hướng dẫn từng game.</li>
-      <li>Mở qua Homebrew Menu (giữ R khi mở một game bất kỳ để cấp full RAM).</li>
+      <li>Chép thư mục port vào thẻ nhớ (thường là <code>/switch/</code>) kèm file dữ liệu gốc hợp pháp từ bản PC/Console theo hướng dẫn từng dự án.</li>
+      <li>Mở qua Homebrew Menu ở chế độ Full RAM (giữ <code>R</code> khi mở một game bất kỳ; không chạy qua Applet Mode).</li>
     </ul>
     <div class="modal-footer">
       <div class="modal-footer-right">
@@ -1614,8 +1624,8 @@
         <label class="field" id="categoryFieldWrap">
           Danh mục / Tag
           <select id="formCategory" class="form-select">
-            <option value="viethoa">🇻🇳 Game Việt Hóa</option>
-            <option value="port">🕹️ Game Port</option>
+            <option value="viethoa">🇻🇳 Patch Việt Hóa</option>
+            <option value="port">🕹️ Homebrew Port</option>
           </select>
         </label>
 
@@ -1975,7 +1985,7 @@
             <div class="spot-body">
               <div class="spot-name" title="${esc(g.name)}">${esc(g.name)}</div>
               <div class="spot-meta">
-                <span>${g.category === "port" ? "🕹️ Port" : "🇻🇳 Việt Hóa"}</span>
+                <span>${g.category === "port" ? "🕹️ Homebrew Port" : "🇻🇳 Patch VH"}</span>
                 <span>🕒 ${esc((g.releaseDate || "").split(" ")[0])}</span>
               </div>
             </div>
@@ -2215,7 +2225,7 @@
             <div>
               <div style="font-weight:700;font-size:14px;">${esc(g.name)}</div>
               <div style="font-size:12px;color:var(--muted);margin-top:2px;">
-                ${g.category === "port" ? "🕹️ Game Port" : "🇻🇳 Việt Hóa"} • ${esc(g.desc || "Đã ra mắt")}
+                ${g.category === "port" ? "🕹️ Homebrew Port" : "🇻🇳 Patch Việt Hóa"} • ${esc(g.desc || "Đã ra mắt")}
               </div>
             </div>
             <div style="font-size:12px;color:var(--muted);white-space:nowrap;">🕒 ${esc(g.releaseDate || "Mới")}</div>
@@ -2264,7 +2274,7 @@
           <option value="Góp ý cải thiện trang web">💡 Góp ý cải thiện trang web</option>
           <option value="Yêu cầu Việt Hóa / Port game mới">🎮 Yêu cầu Việt Hóa / Port game mới</option>
           <option value="Báo lỗi chung">🚩 Báo lỗi chung</option>
-          <option value="Hợp tác / Tài trợ">🤝 Hợp tác / Tài trợ</option>
+          <option value="Hợp tác / Đồng hành">🤝 Hợp tác / Đồng hành</option>
           <option value="Liên hệ riêng khác">✉️ Liên hệ riêng khác</option>`;
       }
 
@@ -2584,7 +2594,7 @@
                     <td>${thumb ? `<img class="table-thumb js-open-detail" data-sheet="${esc(g.sheetName)}" data-row="${g.rowIndex}" src="${esc(thumb)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : `<div class="table-thumb js-open-detail" data-sheet="${esc(g.sheetName)}" data-row="${g.rowIndex}" style="display:flex;align-items:center;justify-content:center;font-size:16px">🎮</div>`}</td>
                     <td>
                       ${canManage
-                        ? `<button type="button" class="badge badge-clickable js-switch-cat-btn ${g.category === "port" ? "badge-port" : "badge-vh"}" data-sheet="${esc(g.sheetName)}" data-row="${g.rowIndex}">${g.category === "port" ? "🕹️ Port ⇄" : "🇻🇳 Việt Hóa ⇄"}</button>`
+                        ? `<button type="button" class="badge badge-clickable js-switch-cat-btn ${g.category === "port" ? "badge-port" : "badge-vh"}" data-sheet="${esc(g.sheetName)}" data-row="${g.rowIndex}">${g.category === "port" ? "🕹️ Port ⇄" : "🇻🇳 Patch VH ⇄"}</button>`
                         : `<span class="badge ${g.category === "port" ? "badge-port" : "badge-vh"}">${g.category === "port" ? "Homebrew Port" : "Patch VH"}</span>`}
                     </td>
                     <td>
@@ -2636,7 +2646,7 @@
                   <div class="cover-badges-left">
                     ${canManage ? `<input type="checkbox" class="card-check js-bulk-check" data-key="${esc(gKey)}" ${isSelected ? "checked" : ""} title="Chọn game để thao tác hàng loạt">` : ""}
                     ${canManage
-                      ? `<button type="button" class="badge badge-clickable js-switch-cat-btn ${g.category === "port" ? "badge-port" : "badge-vh"}" data-sheet="${esc(g.sheetName)}" data-row="${g.rowIndex}" title="Bấm để chuyển nhanh sang ${g.category === "port" ? "Game Việt Hóa" : "Game Port"}">${g.category === "port" ? "🕹️ Game Port ⇄" : "🇻🇳 Việt Hóa ⇄"}</button>`
+                      ? `<button type="button" class="badge badge-clickable js-switch-cat-btn ${g.category === "port" ? "badge-port" : "badge-vh"}" data-sheet="${esc(g.sheetName)}" data-row="${g.rowIndex}" title="Bấm để chuyển nhanh sang ${g.category === "port" ? "Game Việt Hóa" : "Game Port"}">${g.category === "port" ? "🕹️ Port ⇄" : "🇻🇳 Patch VH ⇄"}</button>`
                       : `<span class="badge ${g.category === "port" ? "badge-port" : "badge-vh"}">${g.category === "port" ? "🕹️ Homebrew Port" : "🇻🇳 Patch VH"}</span>`}
                   </div>
                   <div class="cover-badges-right">
