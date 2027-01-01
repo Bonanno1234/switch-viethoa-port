@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kho Game Port & Việt Hóa Switch - Bonano</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #131a26;
+      --surface-2: #1b2434;
+      --border: #263247;
+      --text: #e6edf7;
+      --muted: #93a4bd;
+      --accent: #e60012;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --blue: #3b82f6;
+      --purple: #a855f7;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .notice {
+      background: rgba(230, 0, 18, 0.14);
+      border-bottom: 1px solid rgba(230, 0, 18, 0.35);
+      text-align: center;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #fecaca;
+      padding: 10px 16px;
+    }
+    .notice strong { color: #ffffff; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 24px 16px 60px; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    h1 { font-size: clamp(22px, 3vw, 32px); font-weight: 800; }
+    .subtitle { color: var(--muted); font-size: 14px; margin-top: 4px; }
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.15s, filter 0.15s;
+    }
+    .btn:hover { background: var(--surface-2); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-primary:hover { filter: brightness(1.1); background: var(--accent); }
+    .btn-success { background: #16a34a; border-color: #16a34a; color: #fff; }
+    .btn-success:hover { filter: brightness(1.1); background: #16a34a; }
+    .btn-donate {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      border-color: transparent;
+      color: #fff;
+    }
+    .btn-donate:hover { filter: brightness(1.08); background: linear-gradient(135deg, #f59e0b, #ea580c); }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .stat-num { font-size: 26px; font-weight: 800; }
+    .stat-label { font-size: 12px; color: var(--muted); text-transform: uppercase; }
+
+    .cat-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .cat-tab {
+      padding: 9px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .cat-tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+      align-items: center;
+    }
+    .search-input {
+      flex: 1 1 260px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+    }
+    input[type="datetime-local"] {
+      color-scheme: dark;
+    }
+    select {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+    }
+    .pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pill {
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .pill.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .card:hover { transform: translateY(-2px); border-color: #3a4c6b; }
+    .cover-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: linear-gradient(135deg, #161f30, #0d131f);
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cover-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .cover-placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      color: #475569;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 12px;
+      text-align: center;
+    }
+    .cover-placeholder span { font-size: 28px; opacity: 0.7; }
+    .cover-badges {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      pointer-events: none;
+    }
+    .card-body {
+      padding: 14px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      backdrop-filter: blur(6px);
+      display: inline-block;
+    }
+    .badge-vh { background: rgba(37, 99, 235, 0.85); color: #eff6ff; }
+    .badge-port { background: rgba(147, 51, 234, 0.85); color: #faf5ff; }
+    .badge-done { background: rgba(22, 163, 74, 0.88); color: #f0fdf4; }
+    .badge-wip { background: rgba(217, 119, 6, 0.88); color: #fffbeb; }
+    .badge-new { background: #ef4444; color: #fff; margin-left: 6px; }
+    .game-title { font-size: 17px; font-weight: 700; line-height: 1.3; }
+    .meta-box {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 8px;
+      color: #cbd5e1;
+      word-break: break-word;
+    }
+    .desc { font-size: 13px; color: var(--muted); flex: 1; }
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .footer-actions { display: flex; gap: 6px; align-items: center; }
+    .date { font-size: 12px; color: var(--muted); }
+
+    table { width: 100%; border-collapse: collapse; background: var(--surface); }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; font-size: 13px; vertical-align: middle; }
+    th { background: var(--surface-2); color: var(--muted); font-size: 12px; text-transform: uppercase; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+    .table-thumb {
+      width: 72px;
+      height: 40px;
+      border-radius: 6px;
+      object-fit: cover;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      display: block;
+    }
+    .empty { text-align: center; color: var(--muted); padding: 48px 16px; }
+
+    dialog {
+      margin: auto;
+      max-width: 560px;
+      width: calc(100% - 32px);
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+    }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.78); }
+    dialog h2 { margin-bottom: 10px; font-size: 19px; }
+    dialog h3 { margin: 14px 0 6px; font-size: 14px; color: #93c5fd; }
+    dialog ul { padding-left: 18px; font-size: 13px; color: var(--muted); }
+    dialog li { margin-bottom: 4px; }
+
+    .form-grid { display: flex; flex-direction: column; gap: 12px; margin-top: 10px; }
+    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 520px) { .form-row-2 { grid-template-columns: 1fr; } }
+    .field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
+    .field .search-input, .field select { width: 100%; }
+    .dt-row { display: flex; gap: 6px; align-items: center; }
+
+    .disclaimer-modal {
+      border: 1px solid rgba(230, 0, 18, 0.55);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+    .disclaimer-header {
+      font-size: 18px;
+      font-weight: 800;
+      color: #fca5a5;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .disclaimer-body { font-size: 14px; color: var(--text); line-height: 1.6; }
+    .disclaimer-body p { margin-bottom: 10px; }
+    .disclaimer-body ul { padding-left: 18px; color: #cbd5e1; font-size: 14px; }
+    .disclaimer-body li { margin-bottom: 6px; }
+    .disclaimer-footer {
+      margin-top: 18px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .disclaimer-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .donate-box { text-align: center; }
+    .donate-msg { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+    .qr-frame {
+      background: #fff;
+      padding: 12px;
+      border-radius: 12px;
+      display: inline-block;
+      margin-bottom: 14px;
+      max-width: 280px;
+      width: 100%;
+    }
+    .qr-frame img { width: 100%; height: auto; display: block; border-radius: 6px; }
+    .bank-info {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: left;
+      font-size: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+    .bank-row { display: flex; justify-content: space-between; gap: 10px; align-items: center; }
+    .bank-row span:first-child { color: var(--muted); }
+    .copy-btn {
+      padding: 4px 10px;
+      font-size: 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: var(--blue); border-color: var(--blue); }
+  </style>
+</head>
+<body>
+  <!-- Thanh khuyến cáo cố định đầu trang -->
+  <div class="notice">
+    ⚠️ <strong>KHUYẾN CÁO:</strong> Tất cả bản Việt Hóa và Game Port tại đây được thực hiện bởi <strong>Bonano</strong> và chia sẻ hoàn toàn miễn phí đến cộng đồng. Nghiêm cấm mọi hành vi buôn bán, thu phí hoặc sử dụng vì mục đích thương mại. Trang chỉ chia sẻ bản mod tiếng Việt / file port miễn phí, <strong>không</strong> kèm link hay file game có bản quyền.
+  </div>
+
+  <div class="container">
+    <header>
+      <div>
+        <h1>🎮 Kho Game Port &amp; Việt Hóa Switch</h1>
+        <p class="subtitle">Thực hiện: <strong>Bonano</strong> • Tài trợ bởi <strong>Topo Shop</strong></p>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-success" id="addGameBtn" style="display:none">➕ Thêm game mới</button>
+        <button class="btn btn-donate" id="donateBtn">☕ Ủng hộ (Donate)</button>
+        <button class="btn" id="guideBtn">📖 Hướng dẫn</button>
+        <a class="btn" href="https://discord.gg/acw9v9duT" target="_blank" rel="noopener">💬 Discord báo lỗi</a>
+        <button class="btn" id="adminBtn">🔐 Quản trị</button>
+      </div>
+    </header>
+
+    <section class="stats">
+      <div class="stat-card">
+        <div class="stat-num" id="statTotal">—</div>
+        <div class="stat-label">Tổng danh sách</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" style="color: #60a5fa" id="statVH">—</div>
+        <div class="stat-label">Game Việt Hóa</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" style="color: #c084fc" id="statPort">—</div>
+        <div class="stat-label">Game Port</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" style="color: var(--green)" id="statDone">—</div>
+        <div class="stat-label">Đã ra mắt</div>
+      </div>
+    </section>
+
+    <nav class="cat-tabs" id="catTabs">
+      <button class="cat-tab active" data-cat="all">📚 Tất cả</button>
+      <button class="cat-tab" data-cat="viethoa">🇻🇳 Game Việt Hóa</button>
+      <button class="cat-tab" data-cat="port">🕹️ Game Port</button>
+    </nav>
+
+    <section class="controls">
+      <input type="search" id="searchInput" class="search-input" placeholder="Tìm tên game, Title ID, hệ máy gốc hoặc mô tả..." />
+      <div class="pills" id="statusPills">
+        <button class="pill active" data-status="all">Mọi trạng thái</button>
+        <button class="pill" data-status="done">Đã ra mắt</button>
+        <button class="pill" data-status="wip">Đang thực hiện</button>
+      </div>
+      <select id="sortSelect">
+        <option value="date-desc">Mới đăng nhất</option>
+        <option value="stt-desc">STT mới nhất</option>
+        <option value="stt-asc">STT tăng dần</option>
+        <option value="name-asc">Tên A - Z</option>
+      </select>
+      <select id="viewSelect">
+        <option value="grid">Dạng thẻ</option>
+        <option value="table">Dạng bảng</option>
+      </select>
+    </section>
+
+    <main id="content">
+      <div class="empty">Đang tải dữ liệu từ Google Sheets...</div>
+    </main>
+  </div>
+
+  <!-- Popup Khuyến cáo khi vào trang -->
+  <dialog id="disclaimerDialog" class="disclaimer-modal">
+    <div class="disclaimer-header">⚠️ KHUYẾN CÁO QUAN TRỌNG</div>
+    <div class="disclaimer-body">
+      <p>Tất cả bản <strong>Việt Hóa</strong> và <strong>Game Port</strong> tại đây được thực hiện bởi <strong>Bonano</strong> và chia sẻ hoàn toàn <strong>miễn phí</strong> đến cộng đồng.</p>
+      <ul>
+        <li><strong>Nghiêm cấm</strong> mọi hành vi buôn bán, thu phí hoặc sử dụng vì mục đích thương mại.</li>
+        <li>Trang web chỉ chia sẻ bản mod tiếng Việt / file port miễn phí, <strong>không</strong> kèm link hay file game có bản quyền.</li>
+      </ul>
+    </div>
+    <div class="disclaimer-footer">
+      <label class="disclaimer-check">
+        <input type="checkbox" id="dontShowAgain" checked />
+        Không hiện lại trong phiên này
+      </label>
+      <button class="btn btn-primary" id="acceptDisclaimerBtn" type="button">Tôi đã hiểu &amp; Tiếp tục</button>
+    </div>
+  </dialog>
+
+  <!-- Popup Hướng dẫn -->
+  <dialog id="guideDialog">
+    <h2>📖 Hướng dẫn cài đặt</h2>
+    <h3>1. Bản Mod Việt Hóa (Switch Atmosphère)</h3>
+    <ul>
+      <li>Giải nén file tải về và chép thư mục <code>atmosphere</code> vào gốc thẻ nhớ microSD.</li>
+      <li>Đường dẫn chuẩn: <code>atmosphere/contents/&lt;Title_ID&gt;/...</code></li>
+    </ul>
+    <h3>2. Bản Game Port (Homebrew .nro / .nsp)</h3>
+    <ul>
+      <li>Chép thư mục port vào thẻ nhớ (thường là <code>/switch/</code>) kèm file dữ liệu gốc từ PC/Console theo hướng dẫn từng game.</li>
+      <li>Mở qua Homebrew Menu (giữ R khi mở một game bất kỳ để cấp full RAM).</li>
+    </ul>
+    <div style="margin-top: 16px; text-align: right;">
+      <button class="btn btn-primary" onclick="document.getElementById('guideDialog').close()">Đóng</button>
+    </div>
+  </dialog>
+
+  <!-- Popup Donate VietQR -->
+  <dialog id="donateDialog">
+    <div class="donate-box">
+      <h2>☕ Ủng hộ dịch giả (VietQR)</h2>
+      <p class="donate-msg">Quét mã VietQR bên dưới để mời mình một ly cà phê ❤️<br>Cảm ơn anh em đã đồng hành cùng các dự án miễn phí!</p>
+      <div class="qr-frame">
+        <img id="vietqrImg" src="" alt="Mã VietQR ủng hộ" />
+      </div>
+      <div class="bank-info">
+        <div class="bank-row"><span>Ngân hàng:</span><strong id="bankNameText">TPBank</strong></div>
+        <div class="bank-row">
+          <span>Số tài khoản:</span>
+          <span>
+            <strong id="bankAccountText"></strong>
+            <button class="copy-btn" id="copyStkBtn" type="button">Sao chép</button>
+          </span>
+        </div>
+        <div class="bank-row"><span>Chủ tài khoản:</span><strong id="bankOwnerText"></strong></div>
+        <div class="bank-row"><span>Nội dung:</span><strong id="bankMemoText"></strong></div>
+      </div>
+      <button class="btn btn-primary" onclick="document.getElementById('donateDialog').close()">Đóng</button>
+    </div>
+  </dialog>
+
+  <!-- Popup Thêm mới / Chỉnh sửa Game (Chế độ Quản trị) -->
+  <dialog id="gameFormDialog">
+    <h2 id="formDialogTitle">➕ Thêm game mới</h2>
+    <form id="gameForm" class="form-grid">
+      <label class="field" id="categoryFieldWrap">
+        Danh mục đăng lên
+        <select id="formCategory">
+          <option value="viethoa">🇻🇳 Game Việt Hóa (tab 🎮 Danh Sách Game)</option>
+          <option value="port">🕹️ Game Port (tab 🕹️ Game Port)</option>
+        </select>
+      </label>
+
+      <label class="field">
+        Tên game *
+        <input type="text" id="formName" class="search-input" required placeholder="Ví dụ: Stardew Valley / GTA Vice City Port" />
+      </label>
+
+      <label class="field">
+        Phiên bản hỗ trợ / Title ID / Hệ máy gốc
+        <input type="text" id="formVersion" class="search-input" placeholder="Ví dụ: [010079D02773C000][v0] hoặc PC Port v1.0" />
+      </label>
+
+      <label class="field">
+        Mô tả chi tiết / Lưu ý cài đặt
+        <textarea id="formDesc" rows="3" class="search-input" style="resize:vertical" placeholder="Hoàn thiện đẹp, cần file data gốc..."></textarea>
+      </label>
+
+      <div class="form-row-2">
+        <label class="field">
+          Trạng thái
+          <input type="text" id="formStatus" class="search-input" list="statusSuggestions" value="Đã ra mắt" />
+          <datalist id="statusSuggestions">
+            <option value="Đã ra mắt"></option>
+            <option value="Đang thực hiện"></option>
+          </datalist>
+        </label>
+
+        <label class="field">
+          Ngày giờ đăng *
+          <div class="dt-row">
+            <input type="datetime-local" id="formDateTime" class="search-input" required />
+            <button type="button" class="btn" id="nowBtn" title="Lấy ngày giờ hiện tại" style="padding:10px">🕒</button>
+          </div>
+        </label>
+      </div>
+
+      <div class="form-row-2">
+        <label class="field">
+          Link tải (Google Drive / GitHub / MediaFire)
+          <input type="url" id="formDownloadUrl" class="search-input" placeholder="https://..." />
+        </label>
+        <label class="field">
+          Tên file hiển thị (tùy chọn)
+          <input type="text" id="formFileName" class="search-input" placeholder="📥 TenGame_VietHoa.zip" />
+        </label>
+      </div>
+
+      <label class="field">
+        Link ảnh bìa thủ công (để trống để tự lấy theo Title ID)
+        <input type="url" id="formCover" class="search-input" placeholder="https://..." />
+      </label>
+
+      <div id="formCoverPreview" style="width:100%;aspect-ratio:16/9;background:var(--bg);border:1px solid var(--border);border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--muted);">
+        Xem trước ảnh bìa
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
+        <button type="button" class="btn" onclick="document.getElementById('gameFormDialog').close()">Hủy</button>
+        <button type="submit" class="btn btn-primary" id="saveFormBtn">💾 Lưu lên Google Sheets</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    // =========================================================
+    // 1. DÁN URL ỨNG DỤNG WEB APPS SCRIPT (BƯỚC 2) VÀO ĐÂY:
+    // =========================================================
+    const API_URL = "https://script.google.com/macros/s/AKfycbw-9KmcfMqzqsy_Cs694Rxp0x9BVo1cKnLJMMCd2m3s5CEDV34ObEmgO3mbpJBHmews3w/exec";
+
+    // =========================================================
+    // 2. ĐIỀN SỐ TÀI KHOẢN VIETQR CỦA BẠN VÀO ĐÂY:
+    // =========================================================
+    const DONATE_CONFIG = {
+      bankId: "TPB",
+      bankName: "TPBank",
+      accountNo: "0000 6056 360",
+      accountName: "TRIEU QUANG HUY",
+      memo: "Ung ho Bonano Viet Hoa",
+      customQrImage: "./vietqr.jpg" // Hoặc tải ảnh QR lên GitHub cùng thư mục rồi điền "./vietqr.jpg"
+    };
+
+    let allGames = [];
+    let currentCat = "all";
+    let currentStatus = "all";
+    let adminPin = sessionStorage.getItem("bonano_admin_pin") || "";
+    let formMode = "add";
+    let editingGame = null;
+
+    const isDone = (s) => (s || "").toLowerCase().includes("ra mắt") || (s || "").toLowerCase().includes("hoàn thành");
+    const isRecent = (ts) => ts && (Date.now() - ts) <= 7 * 24 * 60 * 60 * 1000;
+    const esc = (str) => String(str || "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+
+    function toDateTimeLocal(dateObj) {
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${dateObj.getFullYear()}-${pad(dateObj.getMonth() + 1)}-${pad(dateObj.getDate())}T${pad(dateObj.getHours())}:${pad(dateObj.getMinutes())}`;
+    }
+
+    function formatDateTimeLocalToVN(val) {
+      const m = String(val || "").match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+      if (!m) return val || "";
+      return `${m[3]}/${m[2]}/${m[1]} ${m[4]}:${m[5]}`;
+    }
+
+    function parseVNDateToDateTimeLocal(str) {
+      const m = String(str || "").trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/);
+      if (!m) return "";
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${m[3]}-${pad(m[2])}-${pad(m[1])}T${pad(m[4] || 0)}:${pad(m[5] || 0)}`;
+    }
+
+    function extractTitleId(text) {
+      const match = String(text || "").toUpperCase().match(/\b0100[0-9A-F]{12}\b/);
+      return match ? match[0] : "";
+    }
+
+    function getResolvedCoverUrl(g) {
+      if (g.coverUrl) return g.coverUrl;
+      const tid = extractTitleId(g.version);
+      return tid ? `https://tinfoil.media/ti/${tid}/512/512` : "";
+    }
+
+    function renderCover(g) {
+      const imgUrl = getResolvedCoverUrl(g);
+      if (!imgUrl) {
+        return `<div class="cover-placeholder"><span>${g.category === "port" ? "🕹️" : "🎮"}</span><div>${esc(g.name)}</div></div>`;
+      }
+      return `<img src="${esc(imgUrl)}" alt="${esc(g.name)}" loading="lazy" onerror="this.outerHTML='<div class=&quot;cover-placeholder&quot;><span>🎮</span><div>${esc(g.name)}</div></div>'">`;
+    }
+
+    function updateStats() {
+      document.getElementById("statTotal").textContent = allGames.length;
+      document.getElementById("statVH").textContent = allGames.filter((g) => g.category === "viethoa").length;
+      document.getElementById("statPort").textContent = allGames.filter((g) => g.category === "port").length;
+      document.getElementById("statDone").textContent = allGames.filter((g) => isDone(g.status)).length;
+    }
+
+    function initDisclaimerPopup() {
+      const modal = document.getElementById("disclaimerDialog");
+      const acceptBtn = document.getElementById("acceptDisclaimerBtn");
+      const checkBox = document.getElementById("dontShowAgain");
+
+      if (!sessionStorage.getItem("bonano_disclaimer_accepted")) {
+        modal.showModal();
+      }
+      modal.addEventListener("cancel", (e) => e.preventDefault());
+      acceptBtn.addEventListener("click", () => {
+        if (checkBox.checked) {
+          sessionStorage.setItem("bonano_disclaimer_accepted", "1");
+        }
+        modal.close();
+      });
+    }
+
+    function initDonateModal() {
+      const qrUrl = DONATE_CONFIG.customQrImage
+        ? DONATE_CONFIG.customQrImage
+        : `https://img.vietqr.io/image/${encodeURIComponent(DONATE_CONFIG.bankId)}-${encodeURIComponent(DONATE_CONFIG.accountNo)}-compact2.png?accountName=${encodeURIComponent(DONATE_CONFIG.accountName)}&addInfo=${encodeURIComponent(DONATE_CONFIG.memo)}`;
+
+      document.getElementById("vietqrImg").src = qrUrl;
+      document.getElementById("bankNameText").textContent = DONATE_CONFIG.bankName;
+      document.getElementById("bankAccountText").textContent = DONATE_CONFIG.accountNo;
+      document.getElementById("bankOwnerText").textContent = DONATE_CONFIG.accountName;
+      document.getElementById("bankMemoText").textContent = DONATE_CONFIG.memo;
+
+      document.getElementById("copyStkBtn").addEventListener("click", async (e) => {
+        try {
+          await navigator.clipboard.writeText(DONATE_CONFIG.accountNo);
+          e.target.textContent = "Đã chép!";
+          setTimeout(() => (e.target.textContent = "Sao chép"), 1800);
+        } catch {
+          alert("Số tài khoản: " + DONATE_CONFIG.accountNo);
+        }
+      });
+    }
+
+    function updateAdminUI() {
+      const adminBtn = document.getElementById("adminBtn");
+      const addBtn = document.getElementById("addGameBtn");
+      adminBtn.textContent = adminPin ? "🔓 Đang bật Quản trị" : "🔐 Quản trị";
+      adminBtn.style.borderColor = adminPin ? "var(--green)" : "var(--border)";
+      addBtn.style.display = adminPin ? "inline-flex" : "none";
+    }
+
+    function updateCoverPreview(url) {
+      const box = document.getElementById("formCoverPreview");
+      const clean = (url || "").trim();
+      if (!clean) {
+        box.innerHTML = "Đang để trống (sẽ tự lấy theo Title ID nếu có)";
+        return;
+      }
+      box.innerHTML = `<img src="${esc(clean)}" style="width:100%;height:100%;object-fit:cover" onerror="this.parentElement.textContent='Không tải được ảnh từ link này'">`;
+    }
+
+    function openAddModal() {
+      formMode = "add";
+      editingGame = null;
+      document.getElementById("formDialogTitle").textContent = "➕ Thêm game mới";
+      document.getElementById("categoryFieldWrap").style.display = "flex";
+      document.getElementById("formCategory").value = currentCat === "port" ? "port" : "viethoa";
+      document.getElementById("formName").value = "";
+      document.getElementById("formVersion").value = "";
+      document.getElementById("formDesc").value = "";
+      document.getElementById("formStatus").value = "Đã ra mắt";
+      document.getElementById("formDateTime").required = true;
+      document.getElementById("formDateTime").value = toDateTimeLocal(new Date());
+      document.getElementById("formDownloadUrl").value = "";
+      document.getElementById("formFileName").value = "";
+      document.getElementById("formCover").value = "";
+      updateCoverPreview("");
+      document.getElementById("saveFormBtn").textContent = "➕ Thêm vào Google Sheets";
+      document.getElementById("gameFormDialog").showModal();
+    }
+
+    function openEditModal(sheetName, rowIndex) {
+      const g = allGames.find((x) => x.sheetName === sheetName && x.rowIndex === rowIndex);
+      if (!g) return;
+      formMode = "edit";
+      editingGame = g;
+      document.getElementById("formDialogTitle").textContent = "✏️ Chỉnh sửa thông tin game";
+      document.getElementById("categoryFieldWrap").style.display = "none";
+      document.getElementById("formName").value = g.name || "";
+      document.getElementById("formVersion").value = g.version || "";
+      document.getElementById("formDesc").value = g.desc || "";
+      document.getElementById("formStatus").value = g.status || "";
+      document.getElementById("formDateTime").required = false;
+      document.getElementById("formDateTime").value = parseVNDateToDateTimeLocal(g.releaseDate) || "";
+      document.getElementById("formDownloadUrl").value = g.downloadUrl || "";
+      document.getElementById("formFileName").value = g.fileName || "";
+      document.getElementById("formCover").value = g.coverUrl || "";
+      updateCoverPreview(g.coverUrl);
+      document.getElementById("saveFormBtn").textContent = "💾 Lưu chỉnh sửa";
+      document.getElementById("gameFormDialog").showModal();
+    }
+
+    function render() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const sort = document.getElementById("sortSelect").value;
+      const view = document.getElementById("viewSelect").value;
+
+      let list = allGames.filter((g) => {
+        if (currentCat !== "all" && g.category !== currentCat) return false;
+        if (currentStatus === "done" && !isDone(g.status)) return false;
+        if (currentStatus === "wip" && isDone(g.status)) return false;
+        if (!q) return true;
+        return (
+          g.name.toLowerCase().includes(q) ||
+          g.version.toLowerCase().includes(q) ||
+          g.desc.toLowerCase().includes(q)
+        );
+      });
+
+      list.sort((a, b) => {
+        if (sort === "date-desc") {
+          const diff = (b.publishedTs || 0) - (a.publishedTs || 0);
+          if (diff !== 0) return diff;
+          return (parseInt(b.stt, 10) || 0) - (parseInt(a.stt, 10) || 0);
+        }
+        if (sort === "name-asc") return a.name.localeCompare(b.name, "vi");
+        const na = parseInt(a.stt, 10) || 0;
+        const nb = parseInt(b.stt, 10) || 0;
+        return sort === "stt-asc" ? na - nb : nb - na;
+      });
+
+      const container = document.getElementById("content");
+      if (!list.length) {
+        container.innerHTML = `<div class="empty">Chưa có game nào phù hợp.</div>`;
+        return;
+      }
+
+      if (view === "table") {
+        container.innerHTML = `
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ảnh</th>
+                  <th>Loại</th>
+                  <th>Tên game</th>
+                  <th>Phiên bản / Hệ máy</th>
+                  <th>Trạng thái</th>
+                  <th>Ngày giờ đăng</th>
+                  <th>Tải về</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${list.map((g) => {
+                  const thumb = getResolvedCoverUrl(g);
+                  return `
+                  <tr>
+                    <td>${thumb ? `<img class="table-thumb" src="${esc(thumb)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : `<div class="table-thumb" style="display:flex;align-items:center;justify-content:center;font-size:16px">🎮</div>`}</td>
+                    <td><span class="badge ${g.category === "port" ? "badge-port" : "badge-vh"}">${g.category === "port" ? "Game Port" : "Việt Hóa"}</span></td>
+                    <td><strong>${esc(g.name)}</strong><div style="color:var(--muted);font-size:12px">${esc(g.desc)}</div></td>
+                    <td><code>${esc(g.version || "—")}</code></td>
+                    <td><span class="badge ${isDone(g.status) ? "badge-done" : "badge-wip"}">${esc(g.status || "Đang cập nhật")}</span></td>
+                    <td style="white-space:nowrap">${esc(g.releaseDate || "—")}${isRecent(g.publishedTs) ? `<span class="badge badge-new">MỚI</span>` : ""}</td>
+                    <td>
+                      <div class="footer-actions">
+                        ${adminPin ? `<button class="btn js-edit-btn" data-sheet="${esc(g.sheetName)}" data-row="${g.rowIndex}">✏️</button>` : ""}
+                        ${g.downloadUrl ? `<a class="btn btn-primary" href="${esc(g.downloadUrl)}" target="_blank" rel="noopener">Tải về</a>` : `<span style="color:var(--muted)">Chưa có link</span>`}
+                      </div>
+                    </td>
+                  </tr>`;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="grid">
+          ${list.map((g) => `
+            <article class="card">
+              <div class="cover-wrap">
+                ${renderCover(g)}
+                <div class="cover-badges">
+                  <span class="badge ${g.category === "port" ? "badge-port" : "badge-vh"}">${g.category === "port" ? "🕹️ Game Port" : "🇻🇳 Việt Hóa"}</span>
+                  <span class="badge ${isDone(g.status) ? "badge-done" : "badge-wip"}">${esc(g.status || "Đang cập nhật")}</span>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="game-title">${esc(g.name)}</div>
+                ${g.version ? `<div class="meta-box">${esc(g.version)}</div>` : ""}
+                <p class="desc">${esc(g.desc || "Chưa có mô tả chi tiết.")}</p>
+                <div class="card-footer">
+                  <span class="date">
+                    ${g.releaseDate ? `🕒 ${esc(g.releaseDate)}` : "Chưa rõ ngày"}
+                    ${isRecent(g.publishedTs) ? `<span class="badge badge-new">MỚI</span>` : ""}
+                  </span>
+                  <div class="footer-actions">
+                    ${adminPin ? `<button class="btn js-edit-btn" data-sheet="${esc(g.sheetName)}" data-row="${g.rowIndex}">✏️ Sửa</button>` : ""}
+                    ${g.downloadUrl
+                      ? `<a class="btn btn-primary" href="${esc(g.downloadUrl)}" target="_blank" rel="noopener">📥 Tải về</a>`
+                      : `<span class="date">${esc(g.fileName || "Sắp ra mắt")}</span>`}
+                  </div>
+                </div>
+              </div>
+            </article>
+          `).join("")}
+        </div>`;
+    }
+
+    async function loadGames() {
+      try {
+        if (API_URL === "DAN_LINK_APPS_SCRIPT_VAO_DAY") {
+          throw new Error("Bạn chưa dán URL ứng dụng web Apps Script vào biến API_URL trong file index.html.");
+        }
+        const res = await fetch(API_URL);
+        const data = await res.json();
+        allGames = data.games || [];
+        updateStats();
+        render();
+      } catch (err) {
+        document.getElementById("content").innerHTML = `<div class="empty">Không thể tải dữ liệu: ${esc(err.message)}</div>`;
+      }
+    }
+
+    document.getElementById("searchInput").addEventListener("input", render);
+    document.getElementById("sortSelect").addEventListener("change", render);
+    document.getElementById("viewSelect").addEventListener("change", render);
+    document.getElementById("guideBtn").addEventListener("click", () => document.getElementById("guideDialog").showModal());
+    document.getElementById("donateBtn").addEventListener("click", () => document.getElementById("donateDialog").showModal());
+    document.getElementById("addGameBtn").addEventListener("click", openAddModal);
+    document.getElementById("nowBtn").addEventListener("click", () => {
+      document.getElementById("formDateTime").value = toDateTimeLocal(new Date());
+    });
+
+    // Nút Quản trị: chặn dấu cách phía sau mã PIN
+    document.getElementById("adminBtn").addEventListener("click", () => {
+      if (adminPin) {
+        if (confirm("Tắt chế độ Quản trị?")) {
+          adminPin = "";
+          sessionStorage.removeItem("bonano_admin_pin");
+          updateAdminUI();
+          render();
+        }
+        return;
+      }
+      const input = prompt("Nhập mã PIN quản trị để bật nút Thêm & Sửa game:");
+      if (input === null || input === "") return;
+      if (/\s$/.test(input)) {
+        alert("Mã PIN không hợp lệ: không được có dấu cách phía sau.");
+        return;
+      }
+      adminPin = input;
+      sessionStorage.setItem("bonano_admin_pin", adminPin);
+      updateAdminUI();
+      render();
+    });
+
+    document.getElementById("content").addEventListener("click", (e) => {
+      const btn = e.target.closest(".js-edit-btn");
+      if (!btn) return;
+      openEditModal(btn.dataset.sheet, parseInt(btn.dataset.row, 10));
+    });
+
+    document.getElementById("formCover").addEventListener("input", (e) => updateCoverPreview(e.target.value));
+
+    document.getElementById("gameForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("saveFormBtn");
+      const oldText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "Đang lưu...";
+
+      const dtVal = document.getElementById("formDateTime").value;
+      const formattedDate = dtVal
+        ? formatDateTimeLocalToVN(dtVal)
+        : (editingGame ? editingGame.releaseDate : formatDateTimeLocalToVN(toDateTimeLocal(new Date())));
+
+      const payload = {
+        action: formMode,
+        pin: adminPin,
+        name: document.getElementById("formName").value.trim(),
+        version: document.getElementById("formVersion").value.trim(),
+        desc: document.getElementById("formDesc").value.trim(),
+        status: document.getElementById("formStatus").value.trim() || "Đã ra mắt",
+        releaseDate: formattedDate,
+        downloadUrl: document.getElementById("formDownloadUrl").value.trim(),
+        fileName: document.getElementById("formFileName").value.trim(),
+        coverUrl: document.getElementById("formCover").value.trim()
+      };
+
+      if (formMode === "add") {
+        payload.category = document.getElementById("formCategory").value;
+      } else if (editingGame) {
+        payload.sheetName = editingGame.sheetName;
+        payload.rowIndex = editingGame.rowIndex;
+      }
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        const result = await res.json();
+        if (!result.ok) throw new Error(result.error || "Lưu thất bại");
+
+        if (formMode === "add" && result.item) {
+          allGames.unshift(result.item);
+        } else if (editingGame) {
+          Object.assign(editingGame, {
+            name: payload.name,
+            version: payload.version,
+            desc: payload.desc,
+            status: payload.status,
+            releaseDate: payload.releaseDate,
+            publishedTs: result.publishedTs || editingGame.publishedTs,
+            downloadUrl: payload.downloadUrl,
+            fileName: payload.fileName || (payload.downloadUrl ? "📥 Tải về" : ""),
+            coverUrl: result.coverUrl !== undefined ? result.coverUrl : payload.coverUrl
+          });
+        }
+
+        document.getElementById("gameFormDialog").close();
+        updateStats();
+        render();
+      } catch (err) {
+        alert("Lỗi khi lưu: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = oldText;
+      }
+    });
+
+    document.querySelectorAll("#catTabs .cat-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#catTabs .cat-tab").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentCat = btn.dataset.cat;
+        render();
+      });
+    });
+
+    document.querySelectorAll("#statusPills .pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#statusPills .pill").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentStatus = btn.dataset.status;
+        render();
+      });
+    });
+
+    initDisclaimerPopup();
+    initDonateModal();
+    updateAdminUI();
+    loadGames();
+  </script>
+</body>
+</html>
