@@ -924,7 +924,7 @@
         <button class="btn btn-success" id="addGameBtn" style="display:none">➕ Thêm game</button>
         <button class="btn" id="changelogBtn" title="Xem các bản mới cập nhật">📢 Mới cập nhật</button>
         <button class="btn" id="feedbackBtn" title="Gửi góp ý hoặc liên hệ tác giả qua Email">✉️ Góp ý</button>
-        <button class="btn btn-donate" id="donateBtn">☕ Ủng hộ</button>
+        <button class="btn btn-donate" id="donateBtn">☕ Ủng hộ (Donate)</button>
         <button class="btn" id="guideBtn">📖 Hướng dẫn</button>
         <a class="btn" href="https://discord.com/invite/rMWB4GFcG" target="_blank" rel="noopener noreferrer">💬 Discord</a>
         <button class="btn btn-icon" id="themeBtn" title="Chuyển chế độ Sáng / Tối" aria-label="Chuyển chế độ Sáng / Tối">☀️</button>
@@ -2454,7 +2454,8 @@
           body: JSON.stringify({ action: "verifyPin", pin: pinVal })
         });
         const result = await res.json();
-        if (!result.ok) {
+        const isOldDeployValidPin = !result.ok && String(result.error || "").includes("Tên game không được để trống");
+        if (!result.ok && !isOldDeployValidPin) {
           throw new Error(result.error || "Sai mã PIN quản trị.");
         }
         adminPin = pinVal;
@@ -2462,7 +2463,9 @@
         document.getElementById("pinDialog").close();
         updateAdminUI();
         render();
-        showToast("🔓 Đã bật chế độ Quản trị Pro!");
+        showToast(isOldDeployValidPin
+          ? "🔓 Đã mở Quản trị! Lưu ý: hãy phát hành Phiên bản mới ở Apps Script để dùng đủ tính năng Pro."
+          : "🔓 Đã bật chế độ Quản trị Pro!");
       } catch (err) {
         errEl.textContent = err.message;
       } finally {
