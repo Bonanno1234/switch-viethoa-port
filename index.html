@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Kho Game Port &amp; Việt Hóa Switch - Bonano</title>
   <meta name="description" content="Kho tổng hợp hơn 130+ bản Việt Hóa và Game Port miễn phí cho Nintendo Switch thực hiện bởi Bonano, tài trợ bởi Topo Shop. Tìm kiếm nhanh, tải trực tiếp, cập nhật liên tục." />
   <meta name="theme-color" content="#0b0f17" />
@@ -68,8 +68,11 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
+      overflow-x: clip;
+      -webkit-tap-highlight-color: transparent;
       transition: background 0.2s ease, color 0.2s ease;
     }
+    button, a, select, input, textarea { touch-action: manipulation; }
 
     .container { max-width: 1220px; margin: 0 auto; padding: 24px 16px 40px; }
 
@@ -337,7 +340,7 @@
     /* Cards & Skeleton */
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr));
       gap: 16px;
     }
     .card {
@@ -909,6 +912,317 @@
       font-weight: 600;
     }
     .copy-btn:hover { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+    .select-pair { display: contents; }
+    .table-mobile-hint {
+      display: none;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 8px;
+      text-align: center;
+    }
+    .load-more-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 22px;
+    }
+    body.has-bulk-bar .scroll-top-btn {
+      bottom: calc(92px + env(safe-area-inset-bottom));
+    }
+
+    /* =========================================================
+       TỐI ƯU GIAO DIỆN ĐIỆN THOẠI & MÁY TÍNH BẢNG (MOBILE UX)
+       ========================================================= */
+    @media (max-width: 768px) {
+      .container { padding: 16px 12px 28px; }
+      header {
+        align-items: flex-start;
+        gap: 12px;
+        margin-bottom: 14px;
+        padding-bottom: 14px;
+      }
+      .header-actions { width: 100%; gap: 6px; }
+      .header-actions .btn { padding: 7px 10px; font-size: 12.5px; }
+      .header-actions .btn-icon { width: 34px; height: 34px; }
+    }
+
+    @media (max-width: 640px) {
+      .container { padding: 14px 12px 24px; }
+
+      /* Header gọn gàng trên điện thoại */
+      h1 { font-size: 20px; line-height: 1.25; }
+      .subtitle { font-size: 12.5px; line-height: 1.4; }
+      .header-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .header-actions .btn {
+        min-height: 36px;
+        padding: 6px 10px;
+        font-size: 12px;
+        border-radius: 8px;
+      }
+      .header-actions #donateBtn {
+        flex: 1 1 auto;
+        font-size: 12.5px;
+      }
+
+      /* 5 ô thống kê xếp lưới 3+2 cân đối (không bị lẻ 1 ô) */
+      .stats {
+        grid-template-columns: repeat(6, 1fr);
+        gap: 8px;
+        margin-bottom: 14px;
+      }
+      .stat-card {
+        padding: 10px 8px;
+        text-align: center;
+        border-radius: 9px;
+      }
+      .stat-card:nth-child(1),
+      .stat-card:nth-child(2),
+      .stat-card:nth-child(3) { grid-column: span 2; }
+      .stat-card:nth-child(4),
+      .stat-card:nth-child(5) { grid-column: span 3; }
+      .stat-num { font-size: 20px; }
+      .stat-label { font-size: 10px; letter-spacing: 0.01em; }
+
+      /* Spotlight vuốt ngang mượt, lộ mép thẻ kế tiếp */
+      .spotlight {
+        padding: 11px 12px;
+        margin-bottom: 14px;
+        border-radius: 10px;
+      }
+      .spotlight-head { margin-bottom: 9px; }
+      .spotlight-title { font-size: 13.5px; }
+      .spotlight-rail {
+        grid-auto-columns: minmax(182px, 68vw);
+        gap: 10px;
+        scroll-snap-type: x mandatory;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+      .spotlight-rail::-webkit-scrollbar { display: none; }
+      .spot-item { scroll-snap-align: start; }
+
+      /* Tab danh mục, trạng thái & sắp xếp nhanh vuốt ngang 1 hàng */
+      .cat-tabs {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        gap: 6px;
+        padding-bottom: 10px;
+        margin-bottom: 12px;
+      }
+      .cat-tabs::-webkit-scrollbar { display: none; }
+      .cat-tab {
+        flex: 0 0 auto;
+        padding: 8px 12px;
+        font-size: 13px;
+        min-height: 38px;
+      }
+
+      /* Ô tìm kiếm chống tự phóng to trên iPhone + 2 ô select cân 50/50 */
+      .controls {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+      .search-input {
+        flex: none;
+        width: 100%;
+        font-size: 16px;
+        padding: 10px 12px;
+        min-height: 42px;
+      }
+      .pills {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding-bottom: 2px;
+      }
+      .pills::-webkit-scrollbar { display: none; }
+      .pill {
+        flex: 0 0 auto;
+        min-height: 36px;
+        padding: 7px 12px;
+        font-size: 12.5px;
+      }
+      .select-pair {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .select-pair select {
+        width: 100%;
+        min-height: 40px;
+        font-size: 14px;
+        padding: 8px 10px;
+      }
+
+      .sort-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+        margin-bottom: 14px;
+      }
+      .sort-controls {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        gap: 6px;
+        padding-bottom: 2px;
+      }
+      .sort-controls::-webkit-scrollbar { display: none; }
+      .sort-label { display: none; }
+      .sort-btn {
+        flex: 0 0 auto;
+        min-height: 34px;
+        padding: 6px 12px;
+        font-size: 12.5px;
+      }
+      .result-meta {
+        justify-content: space-between;
+        font-size: 12.5px;
+      }
+
+      /* Thẻ game 1 cột gọn gàng, nút dễ bấm bằng ngón cái */
+      .grid {
+        grid-template-columns: 1fr;
+        gap: 13px;
+      }
+      .card-body { padding: 12px 13px 13px; gap: 8px; }
+      .game-title { font-size: 16px; }
+      .card-footer {
+        gap: 8px;
+        padding-top: 10px;
+      }
+      .card-footer .btn-sm {
+        min-height: 36px;
+        padding: 7px 11px;
+        font-size: 12.5px;
+      }
+      .fav-btn { width: 34px; height: 34px; font-size: 16px; }
+      .card-check { width: 22px; height: 22px; }
+
+      /* Gợi ý cuộn ngang ở Dạng bảng */
+      .table-mobile-hint { display: block; }
+      th, td { padding: 9px 10px; font-size: 12.5px; }
+
+      /* Nút Xem thêm full-width dễ bấm */
+      .load-more-wrap {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+      .load-more-wrap .btn { min-height: 42px; font-size: 13.5px; }
+
+      /* Modal dạng Bottom-Sheet trên điện thoại + sticky header + chống zoom iOS */
+      dialog {
+        margin: auto auto 0;
+        width: 100%;
+        max-width: 100% !important;
+        max-height: 92dvh;
+        border-radius: 18px 18px 0 0;
+        border-bottom: none;
+        padding: 16px 15px calc(18px + env(safe-area-inset-bottom));
+      }
+      .modal-head {
+        position: sticky;
+        top: -16px;
+        background: var(--surface);
+        z-index: 6;
+        padding-top: 4px;
+        margin-top: -4px;
+      }
+      .modal-head h2 { font-size: 16.5px; }
+      .modal-close { width: 36px; height: 36px; }
+      .form-input, .form-select, .form-textarea { font-size: 16px; }
+      .form-input, .form-select { height: 42px; }
+      .now-btn { height: 42px; min-width: 42px; }
+      .modal-footer { gap: 8px; }
+      .modal-footer .btn { min-height: 40px; }
+      .modal-footer-right { flex: 1; justify-content: flex-end; }
+
+      /* Popup chi tiết game: nút Tải về to hết chiều ngang, nút phụ chia đều 2 cột */
+      .detail-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .detail-actions .btn,
+      .detail-actions .btn-disabled {
+        min-height: 40px;
+        width: 100%;
+      }
+      .detail-actions .js-dl-track,
+      .detail-actions .btn-disabled {
+        grid-column: 1 / -1;
+        min-height: 44px;
+        font-size: 14.5px;
+      }
+
+      /* Footer, Bulk Bar, Scroll Top & Toast tối ưu vùng an toàn màn hình */
+      .site-footer {
+        margin-top: 32px;
+        padding: 24px 14px calc(76px + env(safe-area-inset-bottom));
+      }
+      .footer-grid { gap: 18px; }
+      .email-pill { width: 100%; justify-content: space-between; }
+      .footer-col .footer-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .footer-col .footer-actions #footerFeedbackBtn {
+        grid-column: 1 / -1;
+        min-height: 40px;
+      }
+      .footer-col .footer-actions .btn { min-height: 38px; }
+      .footer-bottom {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+      }
+
+      .bulk-bar {
+        left: 8px;
+        right: 8px;
+        bottom: calc(8px + env(safe-area-inset-bottom));
+        transform: none;
+        max-width: none;
+        justify-content: center;
+        padding: 10px;
+        gap: 6px;
+      }
+      .bulk-count { width: 100%; text-align: center; margin: 0 0 2px; }
+      .bulk-bar .btn { flex: 1 1 auto; min-height: 36px; }
+
+      .scroll-top-btn {
+        right: 14px;
+        bottom: calc(16px + env(safe-area-inset-bottom));
+        width: 44px;
+        height: 44px;
+      }
+      body.has-bulk-bar .scroll-top-btn {
+        bottom: calc(138px + env(safe-area-inset-bottom));
+      }
+
+      .toast {
+        left: 12px;
+        right: 12px;
+        top: calc(12px + env(safe-area-inset-top));
+        text-align: center;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -979,18 +1293,20 @@
         <button class="pill" data-status="wip">⏳ Đang thực hiện / Sắp ra mắt</button>
         <button class="pill pill-audit" id="auditPill" data-status="audit" style="display:none">🛠️ Thiếu dữ liệu (<span id="auditCount">0</span>)</button>
       </div>
-      <select id="sortSelect" aria-label="Kiểu sắp xếp chi tiết">
-        <option value="date-desc">Mới đăng nhất</option>
-        <option value="date-asc">Cũ nhất</option>
-        <option value="popular">Phổ biến nhất</option>
-        <option value="name-asc">Tên A - Z</option>
-        <option value="stt-desc">STT mới nhất</option>
-        <option value="stt-asc">STT tăng dần</option>
-      </select>
-      <select id="viewSelect" aria-label="Chế độ hiển thị">
-        <option value="grid">Dạng thẻ</option>
-        <option value="table">Dạng bảng</option>
-      </select>
+      <div class="select-pair">
+        <select id="sortSelect" aria-label="Kiểu sắp xếp chi tiết">
+          <option value="date-desc">Mới đăng nhất</option>
+          <option value="date-asc">Cũ nhất</option>
+          <option value="popular">Phổ biến nhất</option>
+          <option value="name-asc">Tên A - Z</option>
+          <option value="stt-desc">STT mới nhất</option>
+          <option value="stt-asc">STT tăng dần</option>
+        </select>
+        <select id="viewSelect" aria-label="Chế độ hiển thị">
+          <option value="grid">Dạng thẻ</option>
+          <option value="table">Dạng bảng</option>
+        </select>
+      </div>
     </section>
 
     <section class="sort-bar">
@@ -1008,6 +1324,10 @@
     </section>
 
     <main id="content"></main>
+    <div class="load-more-wrap" id="loadMoreWrap" style="display:none">
+      <button type="button" class="btn btn-primary" id="loadMoreBtn">⬇️ Xem thêm game</button>
+      <button type="button" class="btn" id="showAllBtn">Hiển thị tất cả</button>
+    </div>
   </div>
 
   <!-- Chân trang chuyên nghiệp: Credit + Liên hệ tác giả qua Email + Miễn trừ trách nhiệm -->
@@ -1365,6 +1685,8 @@
     let reportTargetCategory = "viethoa";
     let deepLinkHandled = false;
     let toastTimer = null;
+    const getPageStep = () => (window.innerWidth <= 640 ? 24 : 36);
+    let visibleLimit = getPageStep();
 
     // Danh sách game đã lưu (Wishlist) & danh sách chọn nhiều của Admin
     const savedSet = new Set(JSON.parse(localStorage.getItem(SAVED_KEY) || "[]"));
@@ -1967,10 +2289,12 @@
       const bar = document.getElementById("bulkBar");
       if (!adminPin || selectedKeys.size === 0) {
         bar.classList.remove("show");
+        document.body.classList.remove("has-bulk-bar");
         return;
       }
       document.getElementById("bulkCountText").textContent = `Đã chọn ${selectedKeys.size} game`;
       bar.classList.add("show");
+      document.body.classList.add("has-bulk-bar");
     }
 
     function updateCoverPreview(url) {
@@ -2139,13 +2463,33 @@
       return sortGameList(filtered, currentSort);
     }
 
+    function resetVisibleLimit() {
+      visibleLimit = getPageStep();
+    }
+
+    function updateLoadMoreBar(shownCount, totalFiltered) {
+      const wrap = document.getElementById("loadMoreWrap");
+      const remaining = totalFiltered - shownCount;
+      if (remaining <= 0) {
+        wrap.style.display = "none";
+        return;
+      }
+      const nextStep = Math.min(getPageStep(), remaining);
+      document.getElementById("loadMoreBtn").textContent = `⬇️ Xem thêm ${nextStep} game (còn ${remaining})`;
+      document.getElementById("showAllBtn").textContent = `Hiển thị tất cả (${totalFiltered})`;
+      wrap.style.display = "flex";
+    }
+
     function render() {
       renderSpotlight();
       const list = getFilteredList();
       const view = document.getElementById("viewSelect").value;
+      const visibleList = list.slice(0, visibleLimit);
 
       document.getElementById("resultCount").textContent = allGames.length
-        ? `Hiển thị ${list.length} / ${allGames.length} game`
+        ? (visibleList.length < list.length
+            ? `Đang hiện ${visibleList.length} / ${list.length} game phù hợp`
+            : `Hiển thị ${list.length} / ${allGames.length} game`)
         : "";
 
       const container = document.getElementById("content");
@@ -2154,11 +2498,15 @@
           ? "Bạn chưa lưu game nào. Bấm vào biểu tượng ☆ trên thẻ game để lưu lại nhé!"
           : (currentStatus === "audit" ? "Tuyệt vời! Không còn game Đã ra mắt nào bị thiếu dữ liệu." : "Chưa có game nào phù hợp.");
         container.innerHTML = `<div class="empty">${emptyMsg}</div>`;
+        updateLoadMoreBar(0, 0);
         return;
       }
 
+      updateLoadMoreBar(visibleList.length, list.length);
+
       if (view === "table") {
         container.innerHTML = `
+          <div class="table-mobile-hint">← Vuốt ngang để xem đầy đủ bảng →</div>
           <div class="table-wrap">
             <table>
               <thead>
@@ -2174,7 +2522,7 @@
                 </tr>
               </thead>
               <tbody>
-                ${list.map((g) => {
+                ${visibleList.map((g) => {
                   const thumb = getResolvedCoverUrl(g);
                   const canManage = Boolean(adminPin && g.rowIndex);
                   const switchText = g.category === "port" ? "🔁 VH" : "🔁 Port";
@@ -2224,7 +2572,7 @@
 
       container.innerHTML = `
         <div class="grid">
-          ${list.map((g) => {
+          ${visibleList.map((g) => {
             const canManage = Boolean(adminPin && g.rowIndex);
             const switchText = g.category === "port" ? "🔁 VH" : "🔁 Port";
             const done = isDone(g.status);
@@ -2344,17 +2692,30 @@
     }
 
     // Event bindings
-    document.getElementById("searchInput").addEventListener("input", render);
+    document.getElementById("searchInput").addEventListener("input", () => {
+      resetVisibleLimit();
+      render();
+    });
     document.getElementById("viewSelect").addEventListener("change", render);
     document.getElementById("sortSelect").addEventListener("change", (e) => {
       syncSortUI(e.target.value);
+      resetVisibleLimit();
       render();
     });
     document.querySelectorAll("#sortControls .sort-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         syncSortUI(btn.dataset.sort);
+        resetVisibleLimit();
         render();
       });
+    });
+    document.getElementById("loadMoreBtn").addEventListener("click", () => {
+      visibleLimit += getPageStep();
+      render();
+    });
+    document.getElementById("showAllBtn").addEventListener("click", () => {
+      visibleLimit = allGames.length + 1000;
+      render();
     });
 
     document.getElementById("themeBtn").addEventListener("click", () => {
@@ -2553,7 +2914,7 @@
 
     // Bulk bar buttons
     document.getElementById("bulkSelectVisibleBtn").addEventListener("click", () => {
-      getFilteredList().forEach((g) => selectedKeys.add(getGameKey(g)));
+      getFilteredList().slice(0, visibleLimit).forEach((g) => selectedKeys.add(getGameKey(g)));
       updateBulkBar();
       render();
     });
@@ -2734,6 +3095,7 @@
         document.querySelectorAll("#catTabs .cat-tab").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
         currentCat = btn.dataset.cat;
+        resetVisibleLimit();
         render();
       });
     });
@@ -2743,6 +3105,7 @@
         document.querySelectorAll("#statusPills .pill").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
         currentStatus = btn.dataset.status;
+        resetVisibleLimit();
         render();
       });
     });
