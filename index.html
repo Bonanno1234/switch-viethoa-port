@@ -64,21 +64,21 @@
       transition: background 0.15s, filter 0.15s;
     }
     .btn:hover { background: var(--surface-2); }
-    .btn-sm { padding: 6px 10px; font-size: 12px; }
     .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
     .btn-primary:hover { filter: brightness(1.1); background: var(--accent); }
     .btn-success { background: #16a34a; border-color: #16a34a; color: #fff; }
     .btn-success:hover { filter: brightness(1.1); background: #16a34a; }
-    .btn-sync { background: #2563eb; border-color: #2563eb; color: #fff; }
-    .btn-sync:hover { filter: brightness(1.1); background: #2563eb; }
-    .btn-tag { background: rgba(147, 51, 234, 0.2); border-color: rgba(168, 85, 247, 0.5); color: #e9d5ff; }
-    .btn-tag:hover { background: rgba(147, 51, 234, 0.38); }
     .btn-donate {
       background: linear-gradient(135deg, #f59e0b, #ea580c);
       border-color: transparent;
       color: #fff;
     }
     .btn-donate:hover { filter: brightness(1.08); background: linear-gradient(135deg, #f59e0b, #ea580c); }
+    .btn-disabled {
+      opacity: 0.65;
+      cursor: default;
+      pointer-events: none;
+    }
 
     .stats {
       display: grid;
@@ -119,7 +119,7 @@
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
-      margin-bottom: 20px;
+      margin-bottom: 12px;
       align-items: center;
     }
     .search-input {
@@ -131,7 +131,9 @@
       color: var(--text);
       font-size: 14px;
     }
-    input[type="datetime-local"] { color-scheme: dark; }
+    input[type="datetime-local"] {
+      color-scheme: dark;
+    }
     select {
       padding: 10px 12px;
       border-radius: 8px;
@@ -151,6 +153,56 @@
       cursor: pointer;
     }
     .pill.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+    /* Thanh nút sắp xếp nhanh Mới nhất / Cũ nhất / A-Z */
+    .sort-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .sort-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .sort-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-right: 2px;
+    }
+    .sort-btn {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.12s ease;
+    }
+    .sort-btn:hover {
+      border-color: var(--blue);
+      color: var(--text);
+      background: rgba(59, 130, 246, 0.16);
+    }
+    .sort-btn.active {
+      background: #2563eb;
+      border-color: #2563eb;
+      color: #ffffff;
+    }
+    .sort-btn:active {
+      transform: scale(0.97);
+    }
+    .result-count {
+      font-size: 13px;
+      color: var(--muted);
+    }
 
     .grid {
       display: grid;
@@ -218,7 +270,6 @@
     }
     .badge-vh { background: rgba(37, 99, 235, 0.85); color: #eff6ff; }
     .badge-port { background: rgba(147, 51, 234, 0.85); color: #faf5ff; }
-    .badge-both { background: linear-gradient(135deg, rgba(37, 99, 235, 0.9), rgba(147, 51, 234, 0.9)); color: #fff; }
     .badge-done { background: rgba(22, 163, 74, 0.88); color: #f0fdf4; }
     .badge-wip { background: rgba(217, 119, 6, 0.88); color: #fffbeb; }
     .badge-new { background: #ef4444; color: #fff; margin-left: 6px; }
@@ -243,14 +294,7 @@
       padding-top: 10px;
       border-top: 1px solid var(--border);
     }
-    .admin-bar {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      padding-top: 8px;
-      border-top: 1px dashed var(--border);
-    }
-    .footer-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .footer-actions { display: flex; gap: 6px; align-items: center; }
     .date { font-size: 12px; color: var(--muted); }
 
     table { width: 100%; border-collapse: collapse; background: var(--surface); }
@@ -380,10 +424,9 @@
       </div>
       <div class="header-actions">
         <button class="btn btn-success" id="addGameBtn" style="display:none">➕ Thêm game mới</button>
-        <button class="btn btn-sync" id="syncDriveBtn" style="display:none">🔄 Quét ngày từ Drive</button>
         <button class="btn btn-donate" id="donateBtn">☕ Ủng hộ (Donate)</button>
         <button class="btn" id="guideBtn">📖 Hướng dẫn</button>
-        <a class="btn" href="https://discord.gg/rMWB4GFcG" target="_blank" rel="noopener">💬 Discord báo lỗi</a>
+        <a class="btn" href="https://discord.gg/acw9v9duT" target="_blank" rel="noopener noreferrer">💬 Discord báo lỗi</a>
         <button class="btn" id="adminBtn">🔐 Quản trị</button>
       </div>
     </header>
@@ -420,16 +463,27 @@
         <button class="pill" data-status="done">Đã ra mắt</button>
         <button class="pill" data-status="wip">Đang thực hiện</button>
       </div>
-      <select id="sortSelect">
+      <select id="sortSelect" aria-label="Kiểu sắp xếp chi tiết">
         <option value="date-desc">Mới đăng nhất</option>
+        <option value="date-asc">Cũ nhất</option>
+        <option value="name-asc">Tên A - Z</option>
         <option value="stt-desc">STT mới nhất</option>
         <option value="stt-asc">STT tăng dần</option>
-        <option value="name-asc">Tên A - Z</option>
       </select>
-      <select id="viewSelect">
+      <select id="viewSelect" aria-label="Chế độ hiển thị">
         <option value="grid">Dạng thẻ</option>
         <option value="table">Dạng bảng</option>
       </select>
+    </section>
+
+    <section class="sort-bar">
+      <div class="sort-controls" id="sortControls" role="group" aria-label="Sắp xếp nhanh danh sách game">
+        <span class="sort-label">Sắp xếp nhanh:</span>
+        <button type="button" class="sort-btn active" data-sort="date-desc" aria-pressed="true">🕒 Mới nhất</button>
+        <button type="button" class="sort-btn" data-sort="date-asc" aria-pressed="false">📅 Cũ nhất</button>
+        <button type="button" class="sort-btn" data-sort="name-asc" aria-pressed="false">🔤 A–Z</button>
+      </div>
+      <div class="result-count" id="resultCount"></div>
     </section>
 
     <main id="content">
@@ -503,11 +557,10 @@
     <h2 id="formDialogTitle">➕ Thêm game mới</h2>
     <form id="gameForm" class="form-grid">
       <label class="field" id="categoryFieldWrap">
-        Tag phân loại (quyết định game hiện ở mục nào)
+        Danh mục đăng lên
         <select id="formCategory">
-          <option value="viethoa">🇻🇳 Game Việt Hóa</option>
-          <option value="port">🕹️ Game Port</option>
-          <option value="both">🎮 Game Port + Việt Hóa (hiện ở cả 2 mục)</option>
+          <option value="viethoa">🇻🇳 Game Việt Hóa (tab 🎮 Danh Sách Game)</option>
+          <option value="port">🕹️ Game Port (tab 🕹️ Game Port)</option>
         </select>
       </label>
 
@@ -552,7 +605,7 @@
         </label>
         <label class="field">
           Tên file hiển thị (tùy chọn)
-          <input type="text" id="formFileName" class="search-input" placeholder="📥 TenGame_VietHoa.zip" />
+          <input type="text" id="formFileName" class="search-input" placeholder="📥 TenGame Viet Hoa Switch.zip" />
         </label>
       </div>
 
@@ -574,12 +627,12 @@
 
   <script>
     // =========================================================
-    // 1. GIỮ NGUYÊN URL ỨNG DỤNG WEB APPS SCRIPT CỦA BẠN TẠI ĐÂY:
+    // 1. URL ỨNG DỤNG WEB APPS SCRIPT:
     // =========================================================
     const API_URL = "https://script.google.com/macros/s/AKfycbw-9KmcfMqzqsy_Cs694Rxp0x9BVo1cKnLJMMCd2m3s5CEDV34ObEmgO3mbpJBHmews3w/exec";
 
     // =========================================================
-    // 2. GIỮ NGUYÊN THÔNG TIN VIETQR CỦA BẠN TẠI ĐÂY:
+    // 2. CẤU HÌNH VIETQR DONATE:
     // =========================================================
     const DONATE_CONFIG = {
       bankId: "TPB",
@@ -587,26 +640,20 @@
       accountNo: "0000 6056 360",
       accountName: "TRIEU QUANG HUY",
       memo: "Ung ho Bonano Viet Hoa",
-      customQrImage: ""
+      customQrImage: "./vietqr.jpg"
     };
 
     let allGames = [];
     let currentCat = "all";
     let currentStatus = "all";
+    let currentSort = "date-desc";
     let adminPin = sessionStorage.getItem("bonano_admin_pin") || "";
     let formMode = "add";
     let editingGame = null;
 
     const isDone = (s) => (s || "").toLowerCase().includes("ra mắt") || (s || "").toLowerCase().includes("hoàn thành");
-    const isRecent = (ts) => ts && (Date.now() - ts) <= 7 * 24 * 60 * 60 * 1000;
-    const hasRealDate = (str) => /\d{1,2}\/\d{1,2}\/\d{4}/.test(String(str || ""));
+    const isRecent = (ts) => ts > 0 && (Date.now() - ts) <= 7 * 24 * 60 * 60 * 1000;
     const esc = (str) => String(str || "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
-
-    function getCategoryBadge(cat) {
-      if (cat === "port") return `<span class="badge badge-port">🕹️ Game Port</span>`;
-      if (cat === "both") return `<span class="badge badge-both">🎮 Port + Việt Hóa</span>`;
-      return `<span class="badge badge-vh">🇻🇳 Việt Hóa</span>`;
-    }
 
     function toDateTimeLocal(dateObj) {
       const pad = (n) => String(n).padStart(2, "0");
@@ -624,6 +671,64 @@
       if (!m) return "";
       const pad = (n) => String(n).padStart(2, "0");
       return `${m[3]}-${pad(m[2])}-${pad(m[1])}T${pad(m[4] || 0)}:${pad(m[5] || 0)}`;
+    }
+
+    // Chuyển chuỗi ngày giờ Việt Nam (dd/MM/yyyy HH:mm) sang timestamp chuẩn UTC (ms)
+    function parseVnDateClient(str) {
+      const m = String(str || "").trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/);
+      if (!m) return 0;
+      const dd = Number(m[1]);
+      const mm = Number(m[2]);
+      const yyyy = Number(m[3]);
+      const hh = m[4] !== undefined ? Number(m[4]) : 0;
+      const mi = m[5] !== undefined ? Number(m[5]) : 0;
+      if (mm < 1 || mm > 12 || dd < 1 || dd > 31) return 0;
+      return Date.UTC(yyyy, mm - 1, dd, hh - 7, mi, 0);
+    }
+
+    // Lọc bỏ các chuỗi cũ không phải ngày giờ (ví dụ "Đã ra mắt", "Sắp ra mắt")
+    function sanitizeReleaseDate(str, fallbackTs) {
+      const m = String(str || "").trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/);
+      const pad = (n) => String(n).padStart(2, "0");
+      if (m) {
+        const base = `${pad(m[1])}/${pad(m[2])}/${m[3]}`;
+        return m[4] !== undefined ? `${base} ${pad(m[4])}:${pad(m[5])}` : base;
+      }
+      if (fallbackTs && Number(fallbackTs) > 0) {
+        const vnDate = new Date(Number(fallbackTs) + 7 * 60 * 60 * 1000);
+        if (!isNaN(vnDate.getTime())) {
+          return `${pad(vnDate.getUTCDate())}/${pad(vnDate.getUTCMonth() + 1)}/${vnDate.getUTCFullYear()} ${pad(vnDate.getUTCHours())}:${pad(vnDate.getUTCMinutes())}`;
+        }
+      }
+      return "";
+    }
+
+    // Chuẩn hóa bản ghi game từ API (tương thích cả định dạng cũ và mới của Apps Script)
+    function normalizeGame(g) {
+      const rawCat = String(g.category || "").toLowerCase();
+      const category = rawCat.includes("port") ? "port" : "viethoa";
+      const rawTs = Number(g.publishedTs) || Number(g.releaseTimestamp) || 0;
+      const releaseDate = sanitizeReleaseDate(g.releaseDate, rawTs);
+      const publishedTs = rawTs || parseVnDateClient(releaseDate);
+      const rawUrl = String(g.downloadUrl || "").trim();
+      const downloadUrl = /^https?:\/\//i.test(rawUrl) ? rawUrl : "";
+      const fileName = String(g.fileName || "").replace(/^[\s📥🔗📎📄📦]+/, "").trim();
+
+      return {
+        stt: g.stt !== undefined ? String(g.stt).trim() : "",
+        name: String(g.name || "").trim(),
+        version: String(g.version || "").trim(),
+        desc: String(g.desc !== undefined ? g.desc : (g.description || "")).trim(),
+        status: String(g.status || "").trim(),
+        releaseDate,
+        publishedTs,
+        downloadUrl,
+        fileName,
+        coverUrl: String(g.coverUrl !== undefined ? g.coverUrl : (g.cover || "")).trim(),
+        category,
+        sheetName: g.sheetName || (category === "port" ? "🕹️ Game Port" : "🎮 Danh Sách Game"),
+        rowIndex: Number(g.rowIndex) || 0
+      };
     }
 
     function extractTitleId(text) {
@@ -647,9 +752,66 @@
 
     function updateStats() {
       document.getElementById("statTotal").textContent = allGames.length;
-      document.getElementById("statVH").textContent = allGames.filter((g) => g.category === "viethoa" || g.category === "both").length;
-      document.getElementById("statPort").textContent = allGames.filter((g) => g.category === "port" || g.category === "both").length;
+      document.getElementById("statVH").textContent = allGames.filter((g) => g.category === "viethoa").length;
+      document.getElementById("statPort").textContent = allGames.filter((g) => g.category === "port").length;
       document.getElementById("statDone").textContent = allGames.filter((g) => isDone(g.status)).length;
+    }
+
+    function syncSortUI(sortMode) {
+      currentSort = sortMode;
+      const selectEl = document.getElementById("sortSelect");
+      if (selectEl.value !== sortMode) {
+        selectEl.value = sortMode;
+      }
+      document.querySelectorAll("#sortControls .sort-btn").forEach((btn) => {
+        const isActive = btn.dataset.sort === sortMode;
+        btn.classList.toggle("active", isActive);
+        btn.setAttribute("aria-pressed", String(isActive));
+      });
+    }
+
+    // Hàm sắp xếp chuẩn theo ngày giờ VN (luôn đẩy game chưa có ngày xuống cuối) và A-Z tiếng Việt
+    function sortGameList(list, sortMode) {
+      const copy = [...list];
+
+      if (sortMode === "name-asc") {
+        return copy.sort((a, b) =>
+          a.name.localeCompare(b.name, "vi", { sensitivity: "base", numeric: true })
+        );
+      }
+
+      if (sortMode === "stt-asc" || sortMode === "stt-desc") {
+        return copy.sort((a, b) => {
+          const na = parseInt(a.stt, 10) || 0;
+          const nb = parseInt(b.stt, 10) || 0;
+          if (na !== nb) return sortMode === "stt-asc" ? na - nb : nb - na;
+          return a.name.localeCompare(b.name, "vi", { sensitivity: "base", numeric: true });
+        });
+      }
+
+      // date-desc (Mới nhất) hoặc date-asc (Cũ nhất)
+      return copy.sort((a, b) => {
+        const tsA = Number(a.publishedTs) || 0;
+        const tsB = Number(b.publishedTs) || 0;
+        const hasDateA = tsA > 0;
+        const hasDateB = tsB > 0;
+
+        // Luôn đẩy game chưa có ngày giờ ra mắt xuống cuối danh sách
+        if (hasDateA && !hasDateB) return -1;
+        if (!hasDateA && hasDateB) return 1;
+
+        if (hasDateA && hasDateB && tsA !== tsB) {
+          return sortMode === "date-asc" ? tsA - tsB : tsB - tsA;
+        }
+
+        // Nếu trùng phút hoặc cùng chưa có ngày, phân định theo STT rồi tới tên A-Z
+        const sttA = parseInt(a.stt, 10) || 0;
+        const sttB = parseInt(b.stt, 10) || 0;
+        if (sttA !== sttB) {
+          return sortMode === "date-asc" ? sttA - sttB : sttB - sttA;
+        }
+        return a.name.localeCompare(b.name, "vi", { sensitivity: "base", numeric: true });
+      });
     }
 
     function initDisclaimerPopup() {
@@ -694,11 +856,9 @@
     function updateAdminUI() {
       const adminBtn = document.getElementById("adminBtn");
       const addBtn = document.getElementById("addGameBtn");
-      const syncBtn = document.getElementById("syncDriveBtn");
       adminBtn.textContent = adminPin ? "🔓 Đang bật Quản trị" : "🔐 Quản trị";
       adminBtn.style.borderColor = adminPin ? "var(--green)" : "var(--border)";
       addBtn.style.display = adminPin ? "inline-flex" : "none";
-      syncBtn.style.display = adminPin ? "inline-flex" : "none";
     }
 
     function updateCoverPreview(url) {
@@ -715,6 +875,7 @@
       formMode = "add";
       editingGame = null;
       document.getElementById("formDialogTitle").textContent = "➕ Thêm game mới";
+      document.getElementById("categoryFieldWrap").style.display = "flex";
       document.getElementById("formCategory").value = currentCat === "port" ? "port" : "viethoa";
       document.getElementById("formName").value = "";
       document.getElementById("formVersion").value = "";
@@ -736,7 +897,7 @@
       formMode = "edit";
       editingGame = g;
       document.getElementById("formDialogTitle").textContent = "✏️ Chỉnh sửa thông tin game";
-      document.getElementById("formCategory").value = g.category || "viethoa";
+      document.getElementById("categoryFieldWrap").style.display = "none";
       document.getElementById("formName").value = g.name || "";
       document.getElementById("formVersion").value = g.version || "";
       document.getElementById("formDesc").value = g.desc || "";
@@ -751,78 +912,33 @@
       document.getElementById("gameFormDialog").showModal();
     }
 
-    async function quickSwitchTag(btn, sheetName, rowIndex, nextCategory) {
-      const g = allGames.find((x) => x.sheetName === sheetName && x.rowIndex === rowIndex);
-      if (!g) return;
-      const oldText = btn.textContent;
-      btn.disabled = true;
-      btn.textContent = "Đang chuyển...";
-
-      try {
-        const res = await fetch(API_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "setTag",
-            pin: adminPin,
-            sheetName: g.sheetName,
-            rowIndex: g.rowIndex,
-            category: nextCategory
-          })
-        });
-        const result = await res.json();
-        if (!result.ok) throw new Error(result.error || "Không thể đổi tag");
-
-        g.category = result.category || nextCategory;
-        updateStats();
-        render();
-      } catch (err) {
-        alert("Lỗi khi gắn tag: " + err.message);
-        btn.disabled = false;
-        btn.textContent = oldText;
-      }
-    }
-
-    function renderQuickTagButton(g) {
-      if (!adminPin) return "";
-      const nextCat = g.category === "port" ? "viethoa" : "port";
-      const label = g.category === "port" ? "🏷️ → Việt Hóa" : "🏷️ → Game Port";
-      return `<button class="btn btn-sm btn-tag js-tag-btn" data-sheet="${esc(g.sheetName)}" data-row="${g.rowIndex}" data-next="${nextCat}">${label}</button>`;
-    }
-
     function render() {
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
-      const sort = document.getElementById("sortSelect").value;
       const view = document.getElementById("viewSelect").value;
 
-      let list = allGames.filter((g) => {
-        if (currentCat === "viethoa" && g.category !== "viethoa" && g.category !== "both") return false;
-        if (currentCat === "port" && g.category !== "port" && g.category !== "both") return false;
+      const filtered = allGames.filter((g) => {
+        if (currentCat !== "all" && g.category !== currentCat) return false;
         if (currentStatus === "done" && !isDone(g.status)) return false;
         if (currentStatus === "wip" && isDone(g.status)) return false;
         if (!q) return true;
         return (
           g.name.toLowerCase().includes(q) ||
           g.version.toLowerCase().includes(q) ||
-          g.desc.toLowerCase().includes(q)
+          g.desc.toLowerCase().includes(q) ||
+          g.fileName.toLowerCase().includes(q)
         );
       });
 
-      list.sort((a, b) => {
-        if (sort === "date-desc") {
-          const diff = (b.publishedTs || 0) - (a.publishedTs || 0);
-          if (diff !== 0) return diff;
-          return (parseInt(b.stt, 10) || 0) - (parseInt(a.stt, 10) || 0);
-        }
-        if (sort === "name-asc") return a.name.localeCompare(b.name, "vi");
-        const na = parseInt(a.stt, 10) || 0;
-        const nb = parseInt(b.stt, 10) || 0;
-        return sort === "stt-asc" ? na - nb : nb - na;
-      });
+      const list = sortGameList(filtered, currentSort);
+
+      const countEl = document.getElementById("resultCount");
+      countEl.textContent = allGames.length
+        ? `Hiển thị ${list.length} / ${allGames.length} game`
+        : "";
 
       const container = document.getElementById("content");
       if (!list.length) {
-        container.innerHTML = `<div class="empty">Chưa có game nào trong mục này.${currentCat === "port" ? " Bật chế độ 🔐 Quản trị và bấm nút <strong>🏷️ → Game Port</strong> trên game tương ứng để chuyển sang đây." : ""}</div>`;
+        container.innerHTML = `<div class="empty">Chưa có game nào phù hợp.</div>`;
         return;
       }
 
@@ -833,31 +949,31 @@
               <thead>
                 <tr>
                   <th>Ảnh</th>
-                  <th>Phân loại</th>
+                  <th>Loại</th>
                   <th>Tên game</th>
                   <th>Phiên bản / Hệ máy</th>
                   <th>Trạng thái</th>
                   <th>Ngày giờ đăng</th>
-                  <th>Thao tác</th>
+                  <th>Tải về</th>
                 </tr>
               </thead>
               <tbody>
                 ${list.map((g) => {
                   const thumb = getResolvedCoverUrl(g);
-                  const dateLabel = hasRealDate(g.releaseDate) ? esc(g.releaseDate) : "Chưa có ngày";
                   return `
                   <tr>
                     <td>${thumb ? `<img class="table-thumb" src="${esc(thumb)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : `<div class="table-thumb" style="display:flex;align-items:center;justify-content:center;font-size:16px">🎮</div>`}</td>
-                    <td>${getCategoryBadge(g.category)}</td>
+                    <td><span class="badge ${g.category === "port" ? "badge-port" : "badge-vh"}">${g.category === "port" ? "Game Port" : "Việt Hóa"}</span></td>
                     <td><strong>${esc(g.name)}</strong><div style="color:var(--muted);font-size:12px">${esc(g.desc)}</div></td>
                     <td><code>${esc(g.version || "—")}</code></td>
                     <td><span class="badge ${isDone(g.status) ? "badge-done" : "badge-wip"}">${esc(g.status || "Đang cập nhật")}</span></td>
-                    <td style="white-space:nowrap">${dateLabel}${isRecent(g.publishedTs) ? `<span class="badge badge-new">MỚI</span>` : ""}</td>
+                    <td style="white-space:nowrap" title="${g.releaseDate ? `Ngày giờ cập nhật: ${esc(g.releaseDate)}` : ""}">${g.releaseDate ? `🕒 ${esc(g.releaseDate)}` : "—"}${isRecent(g.publishedTs) ? `<span class="badge badge-new">MỚI</span>` : ""}</td>
                     <td>
                       <div class="footer-actions">
-                        ${renderQuickTagButton(g)}
-                        ${adminPin ? `<button class="btn btn-sm js-edit-btn" data-sheet="${esc(g.sheetName)}" data-row="${g.rowIndex}">✏️</button>` : ""}
-                        ${g.downloadUrl ? `<a class="btn btn-sm btn-primary" href="${esc(g.downloadUrl)}" target="_blank" rel="noopener">Tải về</a>` : `<span style="color:var(--muted)">Chưa có link</span>`}
+                        ${adminPin && g.rowIndex ? `<button class="btn js-edit-btn" data-sheet="${esc(g.sheetName)}" data-row="${g.rowIndex}">✏️</button>` : ""}
+                        ${g.downloadUrl
+                          ? `<a class="btn btn-primary" href="${esc(g.downloadUrl)}" target="_blank" rel="noopener noreferrer" title="${esc(g.fileName || "Tải về")}">📥 Tải về</a>`
+                          : `<span class="btn btn-disabled">⏳ Đang cập nhật</span>`}
                       </div>
                     </td>
                   </tr>`;
@@ -870,14 +986,12 @@
 
       container.innerHTML = `
         <div class="grid">
-          ${list.map((g) => {
-            const dateDisplay = hasRealDate(g.releaseDate) ? `🕒 ${esc(g.releaseDate)}` : "🕒 Chưa có ngày đăng";
-            return `
+          ${list.map((g) => `
             <article class="card">
               <div class="cover-wrap">
                 ${renderCover(g)}
                 <div class="cover-badges">
-                  ${getCategoryBadge(g.category)}
+                  <span class="badge ${g.category === "port" ? "badge-port" : "badge-vh"}">${g.category === "port" ? "🕹️ Game Port" : "🇻🇳 Việt Hóa"}</span>
                   <span class="badge ${isDone(g.status) ? "badge-done" : "badge-wip"}">${esc(g.status || "Đang cập nhật")}</span>
                 </div>
               </div>
@@ -886,24 +1000,20 @@
                 ${g.version ? `<div class="meta-box">${esc(g.version)}</div>` : ""}
                 <p class="desc">${esc(g.desc || "Chưa có mô tả chi tiết.")}</p>
                 <div class="card-footer">
-                  <span class="date">
-                    ${dateDisplay}
+                  <span class="date" title="${g.releaseDate ? `Ngày giờ cập nhật: ${esc(g.releaseDate)}` : ""}">
+                    ${g.releaseDate ? `🕒 ${esc(g.releaseDate)}` : "Chưa rõ ngày"}
                     ${isRecent(g.publishedTs) ? `<span class="badge badge-new">MỚI</span>` : ""}
                   </span>
                   <div class="footer-actions">
+                    ${adminPin && g.rowIndex ? `<button class="btn js-edit-btn" data-sheet="${esc(g.sheetName)}" data-row="${g.rowIndex}">✏️ Sửa</button>` : ""}
                     ${g.downloadUrl
-                      ? `<a class="btn btn-primary" href="${esc(g.downloadUrl)}" target="_blank" rel="noopener">📥 Tải về</a>`
-                      : `<span class="date">${esc(g.fileName || "Sắp ra mắt")}</span>`}
+                      ? `<a class="btn btn-primary" href="${esc(g.downloadUrl)}" target="_blank" rel="noopener noreferrer" title="${esc(g.fileName || "Tải về")}">📥 Tải về</a>`
+                      : `<span class="btn btn-disabled">⏳ Đang cập nhật</span>`}
                   </div>
                 </div>
-                ${adminPin ? `
-                  <div class="admin-bar">
-                    ${renderQuickTagButton(g)}
-                    <button class="btn btn-sm js-edit-btn" data-sheet="${esc(g.sheetName)}" data-row="${g.rowIndex}">✏️ Sửa</button>
-                  </div>` : ""}
               </div>
-            </article>`;
-          }).join("")}
+            </article>
+          `).join("")}
         </div>`;
     }
 
@@ -912,9 +1022,12 @@
         if (API_URL === "DAN_LINK_APPS_SCRIPT_VAO_DAY") {
           throw new Error("Bạn chưa dán URL ứng dụng web Apps Script vào biến API_URL trong file index.html.");
         }
-        const res = await fetch(API_URL);
+        const sep = API_URL.includes("?") ? "&" : "?";
+        const res = await fetch(`${API_URL}${sep}t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
-        allGames = data.games || [];
+        const rawList = Array.isArray(data) ? data : (data.games || []);
+        allGames = rawList.map(normalizeGame).filter((g) => g.name);
         updateStats();
         render();
       } catch (err) {
@@ -923,8 +1036,18 @@
     }
 
     document.getElementById("searchInput").addEventListener("input", render);
-    document.getElementById("sortSelect").addEventListener("change", render);
     document.getElementById("viewSelect").addEventListener("change", render);
+    document.getElementById("sortSelect").addEventListener("change", (e) => {
+      syncSortUI(e.target.value);
+      render();
+    });
+    document.querySelectorAll("#sortControls .sort-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        syncSortUI(btn.dataset.sort);
+        render();
+      });
+    });
+
     document.getElementById("guideBtn").addEventListener("click", () => document.getElementById("guideDialog").showModal());
     document.getElementById("donateBtn").addEventListener("click", () => document.getElementById("donateDialog").showModal());
     document.getElementById("addGameBtn").addEventListener("click", openAddModal);
@@ -932,35 +1055,7 @@
       document.getElementById("formDateTime").value = toDateTimeLocal(new Date());
     });
 
-    // Nút quét ngày giờ từ Google Drive
-    document.getElementById("syncDriveBtn").addEventListener("click", async (e) => {
-      if (!confirm("Hệ thống sẽ quét các link Google Drive chưa có ngày đăng và tự điền ngày giờ upload vào Google Sheets. Tiếp tục?")) return;
-      const btn = e.currentTarget;
-      const oldText = btn.textContent;
-      btn.disabled = true;
-      btn.textContent = "Đang quét Drive...";
-      try {
-        const res = await fetch(API_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "syncDates", pin: adminPin })
-        });
-        const result = await res.json();
-        if (!result.ok) throw new Error(result.error || "Quét thất bại");
-        alert(
-          `Đã cập nhật ngày giờ cho ${result.updated} game!\n` +
-          `Bỏ qua: ${result.skipped} | Lỗi quyền: ${result.failed}` +
-          (result.hasMore ? "\n\nVẫn còn dòng chưa quét hết, hãy bấm nút Quét thêm 1 lần nữa." : "")
-        );
-        await loadGames();
-      } catch (err) {
-        alert("Lỗi khi quét Drive: " + err.message);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = oldText;
-      }
-    });
-
+    // Nút Quản trị: chặn dấu cách phía sau mã PIN
     document.getElementById("adminBtn").addEventListener("click", () => {
       if (adminPin) {
         if (confirm("Tắt chế độ Quản trị?")) {
@@ -971,7 +1066,7 @@
         }
         return;
       }
-      const input = prompt("Nhập mã PIN quản trị để bật nút Thêm, Sửa & Gắn Tag:");
+      const input = prompt("Nhập mã PIN quản trị để bật nút Thêm & Sửa game:");
       if (input === null || input === "") return;
       if (/\s$/.test(input)) {
         alert("Mã PIN không hợp lệ: không được có dấu cách phía sau.");
@@ -984,15 +1079,9 @@
     });
 
     document.getElementById("content").addEventListener("click", (e) => {
-      const editBtn = e.target.closest(".js-edit-btn");
-      if (editBtn) {
-        openEditModal(editBtn.dataset.sheet, parseInt(editBtn.dataset.row, 10));
-        return;
-      }
-      const tagBtn = e.target.closest(".js-tag-btn");
-      if (tagBtn) {
-        quickSwitchTag(tagBtn, tagBtn.dataset.sheet, parseInt(tagBtn.dataset.row, 10), tagBtn.dataset.next);
-      }
+      const btn = e.target.closest(".js-edit-btn");
+      if (!btn) return;
+      openEditModal(btn.dataset.sheet, parseInt(btn.dataset.row, 10));
     });
 
     document.getElementById("formCover").addEventListener("input", (e) => updateCoverPreview(e.target.value));
@@ -1012,7 +1101,6 @@
       const payload = {
         action: formMode,
         pin: adminPin,
-        category: document.getElementById("formCategory").value,
         name: document.getElementById("formName").value.trim(),
         version: document.getElementById("formVersion").value.trim(),
         desc: document.getElementById("formDesc").value.trim(),
@@ -1023,7 +1111,9 @@
         coverUrl: document.getElementById("formCover").value.trim()
       };
 
-      if (formMode === "edit" && editingGame) {
+      if (formMode === "add") {
+        payload.category = document.getElementById("formCategory").value;
+      } else if (editingGame) {
         payload.sheetName = editingGame.sheetName;
         payload.rowIndex = editingGame.rowIndex;
       }
@@ -1038,18 +1128,18 @@
         if (!result.ok) throw new Error(result.error || "Lưu thất bại");
 
         if (formMode === "add" && result.item) {
-          allGames.unshift(result.item);
+          allGames.unshift(normalizeGame(result.item));
         } else if (editingGame) {
+          const cleanDate = sanitizeReleaseDate(payload.releaseDate, result.publishedTs);
           Object.assign(editingGame, {
-            category: result.category || payload.category,
             name: payload.name,
             version: payload.version,
             desc: payload.desc,
             status: payload.status,
-            releaseDate: payload.releaseDate,
-            publishedTs: result.publishedTs || editingGame.publishedTs,
-            downloadUrl: payload.downloadUrl,
-            fileName: payload.fileName || (payload.downloadUrl ? "📥 Tải về" : ""),
+            releaseDate: cleanDate,
+            publishedTs: Number(result.publishedTs) || parseVnDateClient(cleanDate) || editingGame.publishedTs,
+            downloadUrl: /^https?:\/\//i.test(payload.downloadUrl) ? payload.downloadUrl : "",
+            fileName: payload.fileName.replace(/^[\s📥🔗📎📄📦]+/, "").trim(),
             coverUrl: result.coverUrl !== undefined ? result.coverUrl : payload.coverUrl
           });
         }
@@ -1086,6 +1176,7 @@
     initDisclaimerPopup();
     initDonateModal();
     updateAdminUI();
+    syncSortUI(currentSort);
     loadGames();
   </script>
 </body>
